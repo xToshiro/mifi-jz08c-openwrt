@@ -1,0 +1,32 @@
+{# SPDX-License-Identifier: GPL-3.0-or-later -#}
+{# Tela de login do tema MiFi. Nada do estado do aparelho aparece antes da senha: o desenho e fixo. -#}
+{% include('header', { blank_page: true }) %}
+
+<main class="m-login">
+	<div class="m-stage" aria-hidden="true">
+		<i class="m-ring"></i><i class="m-ring"></i><i class="m-ring"></i>
+		<div class="m-device">
+			<b>4G</b>
+			<div class="m-leds">
+				<span class="green"><svg viewBox="0 0 24 24"><path d="M3 21v-4h3v4zM8 21v-8h3v8zM13 21V9h3v12zM18 21V4h3v17z"/></svg></span>
+				<span class="green"><svg viewBox="0 0 24 24"><path d="M2 10a14 14 0 0 1 20 0M6 14.500a8 8 0 0 1 12 0" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/><circle cx="12" cy="19" r="2"/></svg></span>
+				<span class="green"><svg viewBox="0 0 24 24"><path d="M2 7h17v3h3v4h-3v3H2zm2.400 2.400v5.200h12.200V9.400z"/><path d="M6 11h7v2H6z"/></svg></span>
+			</div>
+		</div>
+	</div>
+
+	<form method="post" class="m-form">
+		<h1>Entrar no MiFi</h1>
+		<p>Digite a senha para abrir o painel.</p>
+		{% if (fuser): %}
+		<div class="m-error" role="alert">{{ _('Invalid username and/or password! Please try again.') }}</div>
+		{% endif %}
+		<label for="luci_username">{{ _('Username') }}</label>
+		<input name="luci_username" id="luci_username" type="text" autocomplete="username" autocapitalize="none" value="{{ entityencode(duser, true) }}">
+		<label for="luci_password">{{ _('Password') }}</label>
+		<input name="luci_password" id="luci_password" type="password" autocomplete="current-password" autofocus>
+		<button type="submit">{{ _('Log in') }}</button>
+	</form>
+</main>
+
+{% include('footer', { blank_page: true }) %}

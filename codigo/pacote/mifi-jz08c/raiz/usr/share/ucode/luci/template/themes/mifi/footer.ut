@@ -1,0 +1,14 @@
+{# SPDX-License-Identifier: Apache-2.0 -#}
+{# Tema MiFi. Derivado do luci-theme-bootstrap, Apache License 2.0. -#}
+		{% if (!blank_page): %}
+		</div>
+		<footer>
+			<span>{{ version.distname }} {{ version.distversion }} ({{ version.distrevision }})</span>
+			<span><a href="{{ dispatcher.build_url('admin', 'sobre') }}">Sobre</a> · <a href="https://github.com/xToshiro/mifi-jz08c-openwrt" target="_blank" rel="noopener noreferrer">Jairo Ivo - xToshiro</a></span>
+			<ul class="breadcrumb pull-right" id="modemenu" style="display:none"></ul>
+		</footer>
+		</div>
+		<script>L.require('menu-mifi')</script>
+		{% endif %}
+	</body>
+</html>

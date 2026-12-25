@@ -1,0 +1,11 @@
+# Dados do aparelho de quem usa: nunca enviar
+/backups/
+/trabalho/
+__pycache__/
+*.log
+# Chaves e segredos
+id_*
+*.key
+*.pem
+authorized_keys
+/codigo/compilacao/

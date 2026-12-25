@@ -1,0 +1,19 @@
+{
+	"luci-theme-mifi": {
+		"description": "Leitura de bateria, historico e modem para o painel MiFi",
+		"read": {
+			"cgi-io": [ "exec" ],
+			"file": {
+				"/tmp/mifi/agora.json": [ "read" ],
+				"/tmp/mifi/historico.csv": [ "read" ],
+				"/usr/bin/mmcli -m any -J": [ "exec" ],
+				"/usr/sbin/mifi-csv tudo": [ "exec" ],
+				"/usr/sbin/mifi-csv 7": [ "exec" ],
+				"/usr/sbin/mifi-csv 30": [ "exec" ]
+			},
+			"ubus": {
+				"file": [ "read", "exec" ]
+			}
+		}
+	}
+}

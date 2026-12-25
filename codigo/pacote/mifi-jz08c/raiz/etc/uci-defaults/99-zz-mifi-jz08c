@@ -1,0 +1,30 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Ajustes da MiFi JZ08C V40. Roda depois de 99-msm89xx-firstboot.
+
+# Os LEDs desta placa sao cuidados pelo mifi-leds.
+for s in battery-led-monitor modem-led-monitor wifi-led-monitor; do
+	[ -x /etc/init.d/$s ] && /etc/init.d/$s disable
+done
+/etc/init.d/mifi-leds enable
+/etc/init.d/mifi-stats enable
+
+uci -q batch <<'EOF'
+set luci.themes.MiFi='/luci-static/mifi'
+commit luci
+EOF
+
+# Daqui para baixo, so na primeira vez: nao mexe no que o dono ja mudou.
+[ -e /etc/mifi/inicial ] && exit 0
+uci -q batch <<'EOF'
+set luci.main.mediaurlbase='/luci-static/mifi'
+set luci.main.lang='pt_br'
+set system.@system[0].zonename='America/Sao Paulo'
+set system.@system[0].timezone='<-03>3'
+set usbgadget.acm.shell='0'
+commit luci
+commit system
+commit usbgadget
+EOF
+mkdir -p /etc/mifi && : > /etc/mifi/inicial
+exit 0

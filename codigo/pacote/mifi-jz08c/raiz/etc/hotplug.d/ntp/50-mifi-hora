@@ -1,0 +1,4 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# marca que o relogio foi acertado pela internet
+[ "$ACTION" = stratum ] && mkdir -p /tmp/mifi && : > /tmp/mifi/hora_ok

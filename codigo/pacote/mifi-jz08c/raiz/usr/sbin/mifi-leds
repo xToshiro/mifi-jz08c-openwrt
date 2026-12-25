@@ -1,0 +1,43 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# LEDs da JZ08C V40. Os nomes do fabricante nao batem com as cores.
+SIG_G=yellow; SIG_R=yellow_sec     # sinal
+WIFI_G=blue;  WIFI_R=blue_sec      # Wi-Fi
+BAT_G=red2;   BAT_R=red2_sec       # bateria
+L=/sys/class/leds; B=/sys/class/power_supply/pm8916-bms-vm
+
+# led <nome> <off|pulse|slow|fast>; so escreve quando muda
+#   pulse = piscada curta a cada 5 s; slow = 1 s/1 s; fast = 0,25 s/0,25 s
+led() {
+	eval "[ \"\$S_$1\" = $2 ]" && return
+	eval "S_$1=$2"
+	case $2 in
+		off)   echo none > $L/$1/trigger; echo 0 > $L/$1/brightness; return;;
+		pulse) on=150; off=4850;;
+		slow)  on=1000; off=1000;;
+		fast)  on=250; off=250;;
+	esac
+	echo timer > $L/$1/trigger; echo $on > $L/$1/delay_on; echo $off > $L/$1/delay_off
+}
+
+for l in blue blue_sec green green_sec green2 green2_sec yellow yellow_sec red red_sec red2 red2_sec; do led $l off; done
+
+while :; do
+	# Wi-Fi: verde = no ar, vermelho = desligado
+	if iw dev 2>/dev/null | grep -q 'type AP'; then led $WIFI_R off; led $WIFI_G pulse
+	else led $WIFI_G off; led $WIFI_R pulse; fi
+
+	# Sinal: verde = conectado, verde rapido = procurando/conectando, vermelho = sem chip ou falha
+	case "$(mmcli -m any -K 2>/dev/null | sed -n 's/^modem\.generic\.state *: *//p')" in
+		connected) led $SIG_R off; led $SIG_G pulse;;
+		enabling|enabled|searching|registered|connecting|initializing) led $SIG_R off; led $SIG_G fast;;
+		*) led $SIG_G off; led $SIG_R pulse;;
+	esac
+
+	# Bateria: verde acima de 20%, vermelho ate 20%; piscar lento = carregando
+	c=$(cat $B/capacity 2>/dev/null); s=$(cat $B/status 2>/dev/null)
+	m=pulse; [ "$s" = Charging ] && m=slow
+	if [ "${c:-0}" -gt 20 ]; then led $BAT_R off; led $BAT_G $m
+	else led $BAT_G off; led $BAT_R $m; fi
+	sleep 5
+done

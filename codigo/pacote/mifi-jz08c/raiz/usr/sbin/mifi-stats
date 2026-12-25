@@ -1,0 +1,120 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Coleta leve para o painel MiFi: bateria, temperatura, CPU, trafego, operadora e Wi-Fi.
+#   /tmp/mifi/agora.json       leitura atual, a cada 20 s
+#   /tmp/mifi/historico.csv    ultimas 48 h na memoria, uma linha a cada 2 min
+#   /etc/mifi/registro.csv     registro longo no armazenamento, acrescentado a cada 5 min e ao parar
+#                              gira em 4 arquivos de 2 MB: nunca passa de ~8 MB (uns 5 meses)
+# Colunas: 1 hora,2 boot,3 hora certa,4 carga %,5 mV,6 estado(0 tomada,1 carregando,2 bateria),7 temp C,8 CPU %,
+#   9 Wi-Fi B/s,10 4G B/s,11 servico(0 sem chip,1 conectado,2 registrado,3 sem servico,4 modem parado),
+#   12 segundos sem servico,13 sinal %,14 dBm,15 RSRQ,16 SNR,17 tecnologia,18 operadora,
+#   19 aparelhos no Wi-Fi,20 dBm medio deles,21 dBm do pior
+D=${MIFI_TMP:-/tmp/mifi}; P=${MIFI_LOG:-/etc/mifi}; H=$D/historico.csv; N=$D/novo.csv; L=$P/registro
+B=/sys/class/power_supply/pm8916-bms-vm; C=/sys/class/power_supply/pm8916-lbc-chgr
+STEP=${MIFI_STEP:-20}; EVERY=${MIFI_EVERY:-6}; KEEP=1440; SAVE=${MIFI_SAVE:-15}; MAX=${MIFI_MAX:-2097152}; LIVRE=51200
+
+mkdir -p $D $P; chmod 755 $D
+umask 022
+get() { local v=; [ -r "$1" ] && read -r v < "$1" 2>/dev/null; echo "${v:-$2}"; }
+up() { local u; read -r u _ < /proc/uptime; echo "${u%%.*}"; }
+bytes() { echo $(( $(get /sys/class/net/$1/statistics/rx_bytes 0) + $(get /sys/class/net/$1/statistics/tx_bytes 0) )); }
+cpu() { awk '/^cpu /{t=0;for(i=2;i<=9;i++)t+=$i;print t,$5+$6;exit}' /proc/stat; }
+
+# acerto do relogio: move so as linhas deste boot; as antigas so saem do lugar se ficariam "no futuro"
+shift_rows() {
+	local f first prev back=0
+	first=$(awk -F, -v b=$BOOT '$2==b{print $1;exit}' $H)
+	prev=$(awk -F, -v b=$BOOT '$2!=b{p=$1}END{print p+0}' $H)
+	[ -n "$first" ] && [ "$prev" -ge $((first + $1)) ] && back=$((first + $1 - 120 - prev))
+	for f in $H $N $L.csv $L.1.csv $L.2.csv $L.3.csv; do
+		[ -s $f ] || continue
+		awk -F, -v OFS=, -v b=$BOOT -v d="$1" -v k=$back '{$1+=($2==b?d:k);print}' $f > $f.n && mv $f.n $f
+	done
+}
+save() {
+	[ -s $N ] || return
+	if [ "$(df -k $P | awk 'END{print $(NF-2)}')" -gt $LIVRE ] 2>/dev/null; then
+		cat $N >> $L.csv
+		if [ "$(wc -c < $L.csv)" -gt $MAX ]; then
+			[ -f $L.2.csv ] && mv $L.2.csv $L.3.csv
+			[ -f $L.1.csv ] && mv $L.1.csv $L.2.csv
+			mv $L.csv $L.1.csv
+		fi
+		sync
+	fi
+	rm -f $N
+}
+trap 'save; exit 0' TERM INT
+
+# estado do chip e do sinal, pelo ModemManager
+celular() {
+	local j s r q rsrp rscp rssi
+	SRV=4; Q=; DBM=; RSRQ=; SNR=; TEC=; OP=
+	j=$(timeout 8 mmcli -m any -J 2>/dev/null)
+	[ -n "$j" ] || return
+	eval "$(jsonfilter -s "$j" -e 's=@.modem.generic.state' -e 'r=@.modem.generic["state-failed-reason"]' -e 'q=@.modem.generic["signal-quality"].value' -e 'TEC=@.modem.generic["access-technologies"][0]' -e 'OP=@.modem["3gpp"]["operator-name"]')"
+	case "$s" in
+		connected) SRV=1;; registered|connecting|disconnecting) SRV=2;; enabled|searching) SRV=3;;
+		failed) [ "$r" = sim-missing ] && SRV=0;;
+	esac
+	case $SRV in 1|2) ;; *) TEC=; OP=; return;; esac
+	Q=${q%%[!0-9]*}
+	TEC=$(echo "$TEC" | tr -cd 'a-zA-Z0-9-' | cut -c1-12); OP=$(echo "$OP" | tr -cd 'a-zA-Z0-9 .-' | cut -c1-24)
+	[ "$1" = 1 ] || return
+	j=$(timeout 8 mmcli -m any --signal-get -J 2>/dev/null)
+	[ -n "$j" ] || return
+	eval "$(jsonfilter -s "$j" -e 'rsrp=@.modem.signal.lte.rsrp' -e 'RSRQ=@.modem.signal.lte.rsrq' -e 'SNR=@.modem.signal.lte.snr' -e 'rscp=@.modem.signal.umts.rscp' -e 'rssi=@.modem.signal.gsm.rssi')"
+	for r in "$rsrp" "$rscp" "$rssi"; do case "$r" in -[0-9]*) DBM=${r%%.*}; break;; esac; done
+	case "$RSRQ" in -[0-9]*|[0-9]*) ;; *) RSRQ=;; esac; case "$SNR" in -[0-9]*|[0-9]*) ;; *) SNR=;; esac
+	[ -n "$DBM" ] || timeout 8 mmcli -m any --signal-setup=60 >/dev/null 2>&1
+}
+# "aparelhos,media,pior"; sem gravar quem esta conectado
+wifi() { iw dev phy0-ap0 station dump 2>/dev/null | awk '/signal avg:/{s=$3;n++;t+=s;if(n==1||s<m)m=s}END{if(n)printf "%d,%.0f,%d",n,t/n,m;else printf "0,,"}'; }
+
+TZONE=
+for z in /sys/class/thermal/thermal_zone*; do [ "$(get $z/type)" = cpu0-1-thermal ] && TZONE=$z/temp; done
+
+# numero deste boot, para saber quais linhas seguem um acerto de relogio
+id=$(get /proc/sys/kernel/random/boot_id x); read -r oid BOOT 2>/dev/null < $P/boot
+[ "$oid" = "$id" ] || { BOOT=$((${BOOT:-0} + 1)); echo "$id $BOOT" > $P/boot; }
+
+# queda de energia pode deixar a ultima linha pela metade
+[ -s $L.csv ] && [ -n "$(tail -c 1 $L.csv)" ] && echo >> $L.csv
+# formato antigo, de 8 colunas
+[ -f $P/historico.csv ] && { awk -F, -v OFS=, -v b=$BOOT 'NF==8{print $1,b,0,$2,$3,$4,$5,$6,$7,$8,"","","","","","","","","","",""}' $P/historico.csv >> $L.csv; rm -f $P/historico.csv; }
+[ -s $N ] && save
+cat $L.1.csv $L.csv 2>/dev/null | awk -F, 'NF==21 && $1 ~ /^[0-9]+$/' | tail -n $KEEP > $H
+
+n=0; off=$(($(date +%s) - $(up))); sim=0; fora=0
+set -- $(cpu); ct=$1; ci=$2; w=$(bytes phy0-ap0); g=$(bytes wwan0); t0=$(up); lu=$t0
+sleep 2
+while :; do
+	u=$(up); now=$(date +%s); o=$((now - u)); d=$((o - off))
+	if [ $d -gt 120 ] || [ $d -lt -120 ]; then shift_rows $d; : > $D/hora_ok; fi
+	off=$o; ok=0; [ -f $D/hora_ok ] && ok=1
+
+	cap=$(get $B/capacity 0); mv=$(( $(get $B/voltage_now 0) / 1000 ))
+	if [ "$(get $C/online 0)" = 0 ]; then st=2; elif [ "$(get $B/status)" = Charging ]; then st=1; else st=0; fi
+	temp=$(( $(get "$TZONE" 0) / 1000 ))
+
+	vez=0; [ $((n % EVERY)) = 0 ] && vez=1
+	celular $vez
+	case $SRV in 0) sim=0;; 1|2|3) sim=1;; esac
+	{ [ $SRV = 3 ] || { [ $SRV = 4 ] && [ $sim = 1 ]; }; } && fora=$((fora + u - lu))
+	lu=$u
+
+	if [ $vez = 1 ]; then
+		s=$((u - t0)); [ $s -gt 0 ] || s=1
+		set -- $(cpu); dt=$(($1 - ct)); [ $dt -gt 0 ] || dt=1
+		load=$((100 - 100 * ($2 - ci) / dt)); ct=$1; ci=$2
+		w2=$(bytes phy0-ap0); g2=$(bytes wwan0)
+		wr=$(((w2 - w) / s)); gr=$(((g2 - g) / s)); [ $wr -ge 0 ] || wr=0; [ $gr -ge 0 ] || gr=0
+		w=$w2; g=$g2; t0=$u
+		echo "$now,$BOOT,$ok,$cap,$mv,$st,$temp,$load,$wr,$gr,$SRV,$fora,$Q,$DBM,$RSRQ,$SNR,$TEC,$OP,$(wifi)" | tee -a $N >> $H
+		fora=0
+		[ "$(wc -l < $H)" -gt $((KEEP + 60)) ] && { tail -n $KEEP $H > $H.n && mv $H.n $H; }
+	fi
+	echo "{\"t\":$now,\"cap\":$cap,\"mv\":$mv,\"st\":$st,\"temp\":$temp,\"cpu\":${load:-0}}" > $D/agora.n && mv $D/agora.n $D/agora.json
+	n=$((n + 1)); [ $((n % SAVE)) = 0 ] && save
+	sleep $STEP & wait $!
+done

@@ -1,0 +1,939 @@
+diff --git a/.github/workflows/build.yml b/.github/workflows/build.yml
+index cc1a331..083d84e 100644
+--- a/.github/workflows/build.yml
++++ b/.github/workflows/build.yml
+@@ -30,6 +30,7 @@ on:
+           - mifid
+           - jz08c-v50
+           - mf800b-lcd
++          - jz08c-v40
+ 
+ env:
+   UPLOAD_FIRMWARE: true
+diff --git a/diffconfigs/jz08c-v40 b/diffconfigs/jz08c-v40
+new file mode 100644
+index 0000000..6f4208b
+--- /dev/null
++++ b/diffconfigs/jz08c-v40
+@@ -0,0 +1,438 @@
++# CONFIG_BUSYBOX_CONFIG_FEATURE_TAR_GNU_EXTENSIONS is not set
++# CONFIG_TARGET_ROOTFS_EXT4FS is not set
++CONFIG_BUSYBOX_CONFIG_DEVMEM=y
++CONFIG_BUSYBOX_CONFIG_FBSET=y
++CONFIG_BUSYBOX_CONFIG_FEATURE_TAR_AUTODETECT=y
++CONFIG_BUSYBOX_CONFIG_FEATURE_TAR_LONG_OPTIONS=y
++CONFIG_BUSYBOX_CONFIG_FEATURE_TAR_NOPRESERVE_TIME=y
++CONFIG_BUSYBOX_CONFIG_FEATURE_TAR_OLDGNU_COMPATIBILITY=y
++CONFIG_BUSYBOX_CONFIG_FEATURE_TAR_OLDSUN_COMPATIBILITY=y
++CONFIG_BUSYBOX_CONFIG_FEATURE_TAR_TO_COMMAND=y
++CONFIG_BUSYBOX_CONFIG_FEATURE_TAR_UNAME_GNAME=y
++CONFIG_BUSYBOX_CONFIG_OD=y
++CONFIG_BUSYBOX_CONFIG_USLEEP=y
++CONFIG_BUSYBOX_CUSTOM=y
++CONFIG_KERNEL_DEVMEM=y
++CONFIG_KERNEL_ZRAM_BACKEND_FORCE_LZO=y
++CONFIG_KERNEL_ZRAM_BACKEND_LZO=y
++CONFIG_KERNEL_ZRAM_DEF_COMP_LZORLE=y
++CONFIG_LIBQMI_COLLECTION_FULL=y
++CONFIG_LIBQMI_WITH_MBIM_QMUX=y
++CONFIG_LIBQMI_WITH_QRTR_GLIB=y
++CONFIG_LUCI_LANG_pt_BR=y
++CONFIG_MODEMMANAGER_WITH_MBIM=y
++CONFIG_MODEMMANAGER_WITH_NETIFD=y
++CONFIG_MODEMMANAGER_WITH_QMI=y
++CONFIG_MODEMMANAGER_WITH_QRTR=y
++CONFIG_PACKAGE_kmod-bluetooth-6lowpan=m
++CONFIG_PACKAGE_kmod-bluetooth=m
++CONFIG_PACKAGE_kmod-bonding=m
++CONFIG_PACKAGE_kmod-btmtk=m
++CONFIG_PACKAGE_kmod-btusb=m
++CONFIG_PACKAGE_kmod-dm-raid=m
++CONFIG_PACKAGE_kmod-dummy=m
++CONFIG_PACKAGE_kmod-ebtables-ipv4=m
++CONFIG_PACKAGE_kmod-ebtables-ipv6=m
++CONFIG_PACKAGE_kmod-ebtables-watchers=m
++CONFIG_PACKAGE_kmod-fou6=m
++CONFIG_PACKAGE_kmod-fou=m
++CONFIG_PACKAGE_kmod-fs-btrfs=m
++CONFIG_PACKAGE_kmod-fs-exfat=m
++CONFIG_PACKAGE_kmod-fs-f2fs=m
++CONFIG_PACKAGE_kmod-geneve=m
++CONFIG_PACKAGE_kmod-gre=m
++CONFIG_PACKAGE_kmod-hci-uart=m
++CONFIG_PACKAGE_kmod-ikconfig=m
++CONFIG_PACKAGE_kmod-iosched-bfq=m
++CONFIG_PACKAGE_kmod-ip6tables-extra=m
++CONFIG_PACKAGE_kmod-ipt-checksum=m
++CONFIG_PACKAGE_kmod-ipt-cluster=m
++CONFIG_PACKAGE_kmod-ipt-conntrack-label=m
++CONFIG_PACKAGE_kmod-ipt-debug=m
++CONFIG_PACKAGE_kmod-ipt-extra=m
++CONFIG_PACKAGE_kmod-ipt-filter=m
++CONFIG_PACKAGE_kmod-ipt-ipopt=m
++CONFIG_PACKAGE_kmod-ipt-iprange=m
++CONFIG_PACKAGE_kmod-ipt-led=m
++CONFIG_PACKAGE_kmod-ipt-nat-extra=m
++CONFIG_PACKAGE_kmod-ipt-offload=m
++CONFIG_PACKAGE_kmod-ipt-rpfilter=m
++CONFIG_PACKAGE_kmod-ipt-socket=m
++CONFIG_PACKAGE_kmod-ipt-tee=m
++CONFIG_PACKAGE_kmod-ipt-tproxy=m
++CONFIG_PACKAGE_kmod-ipt-u32=m
++CONFIG_PACKAGE_kmod-ipvlan=m
++CONFIG_PACKAGE_kmod-l2tp=m
++CONFIG_PACKAGE_kmod-lib-crc7=m
++CONFIG_PACKAGE_kmod-lib-crc8=m
++CONFIG_PACKAGE_kmod-lib-lz4=m
++CONFIG_PACKAGE_kmod-lib-lz4hc=m
++CONFIG_PACKAGE_kmod-macsec=m
++CONFIG_PACKAGE_kmod-md-linear=m
++CONFIG_PACKAGE_kmod-netem=m
++CONFIG_PACKAGE_kmod-nf-dup-inet=m
++CONFIG_PACKAGE_kmod-nf-nathelper-amanda=m
++CONFIG_PACKAGE_kmod-nf-nathelper-broadcast=m
++CONFIG_PACKAGE_kmod-nf-nathelper-h323=m
++CONFIG_PACKAGE_kmod-nf-nathelper-irc=m
++CONFIG_PACKAGE_kmod-nf-nathelper-netbios=m
++CONFIG_PACKAGE_kmod-nf-nathelper-pptp=m
++CONFIG_PACKAGE_kmod-nf-nathelper-sane=m
++CONFIG_PACKAGE_kmod-nf-nathelper-sip=m
++CONFIG_PACKAGE_kmod-nf-nathelper-snmp=m
++CONFIG_PACKAGE_kmod-nf-nathelper-tftp=m
++CONFIG_PACKAGE_kmod-nf-nathelper=m
++CONFIG_PACKAGE_kmod-nf-socket=m
++CONFIG_PACKAGE_kmod-nfnetlink-cthelper=m
++CONFIG_PACKAGE_kmod-nfnetlink-cttimeout=m
++CONFIG_PACKAGE_kmod-nft-compat=m
++CONFIG_PACKAGE_kmod-nft-connlimit=m
++CONFIG_PACKAGE_kmod-nft-dup-inet=m
++CONFIG_PACKAGE_kmod-nft-socket=m
++CONFIG_PACKAGE_kmod-nft-tproxy=m
++CONFIG_PACKAGE_kmod-nls-cp775=m
++CONFIG_PACKAGE_kmod-nls-cp850=m
++CONFIG_PACKAGE_kmod-nls-cp852=m
++CONFIG_PACKAGE_kmod-nls-cp862=m
++CONFIG_PACKAGE_kmod-nls-cp864=m
++CONFIG_PACKAGE_kmod-nls-cp866=m
++CONFIG_PACKAGE_kmod-nls-cp950=m
++CONFIG_PACKAGE_kmod-nls-iso8859-13=m
++CONFIG_PACKAGE_kmod-nls-iso8859-6=m
++CONFIG_PACKAGE_kmod-nls-iso8859-8=m
++CONFIG_PACKAGE_kmod-packet-diag=m
++CONFIG_PACKAGE_kmod-pps-gpio=m
++CONFIG_PACKAGE_kmod-pps=m
++CONFIG_PACKAGE_kmod-ptp=m
++CONFIG_PACKAGE_kmod-regulator-userspace-consumer=m
++CONFIG_PACKAGE_kmod-rpm-master-stats=m
++CONFIG_PACKAGE_kmod-sched-act-police=m
++CONFIG_PACKAGE_kmod-sched-cake=m
++CONFIG_PACKAGE_kmod-sched-ctinfo=m
++CONFIG_PACKAGE_kmod-sched-drr=m
++CONFIG_PACKAGE_kmod-sched-fq-pie=m
++CONFIG_PACKAGE_kmod-sched-ipset=m
++CONFIG_PACKAGE_kmod-sched-mqprio=m
++CONFIG_PACKAGE_kmod-sched-pie=m
++CONFIG_PACKAGE_kmod-sched-prio=m
++CONFIG_PACKAGE_kmod-sched-red=m
++CONFIG_PACKAGE_kmod-sched-skbprio=m
++CONFIG_PACKAGE_kmod-softdog=m
++CONFIG_PACKAGE_kmod-sound-dummy=m
++CONFIG_PACKAGE_kmod-sound-seq=m
++CONFIG_PACKAGE_kmod-sound-soc-core=m
++CONFIG_PACKAGE_kmod-tcp-hybla=m
++CONFIG_PACKAGE_kmod-tcp-scalable=m
++CONFIG_PACKAGE_kmod-team-mode-activebackup=m
++CONFIG_PACKAGE_kmod-team-mode-broadcast=m
++CONFIG_PACKAGE_kmod-team-mode-loadbalance=m
++CONFIG_PACKAGE_kmod-team-mode-random=m
++CONFIG_PACKAGE_kmod-team-mode-roundrobin=m
++CONFIG_PACKAGE_kmod-team=m
++CONFIG_PACKAGE_kmod-tls=m
++CONFIG_PACKAGE_kmod-unix-diag=m
++CONFIG_PACKAGE_kmod-usb-printer=m
++CONFIG_PACKAGE_kmod-veth=m
++CONFIG_PACKAGE_kmod-vxlan=m
++CONFIG_PCRE2_JIT_ENABLED=y
++CONFIG_TARGET_msm89xx=y
++CONFIG_TARGET_msm89xx_msm8916=y
++CONFIG_TARGET_msm89xx_msm8916_DEVICE_generic-jz08c-v40=y
++# Failsafe mode: 7 s preinit window (single button press) + the preinit
++# USB-gadget IP used to reach the device while in failsafe.  IMAGEOPT and
++# PREINITOPT must BOTH be enabled, or the TARGET_PREINIT_* symbols stay
++# invisible and `make defconfig` resets them to the defaults (4 s /
++# 192.168.1.1).  IMAGEOPT gates PREINITOPT's prompt; PREINITOPT gates the
++# TARGET_PREINIT_* prompts.
++CONFIG_IMAGEOPT=y
++CONFIG_PREINITOPT=y
++CONFIG_TARGET_PREINIT_TIMEOUT=7
++CONFIG_TARGET_PREINIT_IP="192.168.10.1"
++CONFIG_TARGET_PREINIT_NETMASK="255.255.255.0"
++CONFIG_TARGET_PREINIT_BROADCAST="192.168.10.255"
++
++# --- Optional kernel modules: built into the published feed, NOT the image ---
++# All entries use "=m" (build-only): the module is compiled and lands in the target
++# package feed (and the offline kmods-msm8916 bundle) so users can install it on demand
++# with `apk add <name>`, but it is NOT baked into the firmware image.
++# This keeps the image lean while giving a useful, complete-enough kmod feed.
++
++# USB Ethernet adapters (LAN/WAN via a USB dongle)
++CONFIG_PACKAGE_kmod-usb-net-rtl8152=m
++CONFIG_PACKAGE_kmod-usb-net-rtl8150=m
++CONFIG_PACKAGE_kmod-usb-net-asix=m
++CONFIG_PACKAGE_kmod-usb-net-asix-ax88179=m
++CONFIG_PACKAGE_kmod-usb-net-aqc111=m
++CONFIG_PACKAGE_kmod-usb-net-cdc-ether=m
++CONFIG_PACKAGE_kmod-usb-net-cdc-ncm=m
++CONFIG_PACKAGE_kmod-usb-net-cdc-eem=m
++CONFIG_PACKAGE_kmod-usb-net-cdc-subset=m
++CONFIG_PACKAGE_kmod-usb-net-dm9601-ether=m
++CONFIG_PACKAGE_kmod-usb-net-smsc95xx=m
++CONFIG_PACKAGE_kmod-usb-net-smsc75xx=m
++CONFIG_PACKAGE_kmod-usb-net-mcs7830=m
++CONFIG_PACKAGE_kmod-usb-net-pegasus=m
++CONFIG_PACKAGE_kmod-usb-net-sr9700=m
++CONFIG_PACKAGE_kmod-usb-net-lan78xx=m
++CONFIG_PACKAGE_kmod-usb-net-rndis=m
++
++# USB cellular modems (additional WWAN devices)
++CONFIG_PACKAGE_kmod-usb-net-qmi-wwan=m
++CONFIG_PACKAGE_kmod-usb-net-cdc-mbim=m
++CONFIG_PACKAGE_kmod-usb-net-huawei-cdc-ncm=m
++CONFIG_PACKAGE_kmod-usb-net-hso=m
++CONFIG_PACKAGE_kmod-usb-net-sierrawireless=m
++
++# USB serial (AT consoles, GPS, adapters)
++CONFIG_PACKAGE_kmod-usb-serial-option=m
++CONFIG_PACKAGE_kmod-usb-serial-wwan=m
++CONFIG_PACKAGE_kmod-usb-serial-qualcomm=m
++CONFIG_PACKAGE_kmod-usb-serial-ch341=m
++CONFIG_PACKAGE_kmod-usb-serial-ch348=m
++CONFIG_PACKAGE_kmod-usb-serial-cp210x=m
++CONFIG_PACKAGE_kmod-usb-serial-pl2303=m
++CONFIG_PACKAGE_kmod-usb-serial-ftdi=m
++CONFIG_PACKAGE_kmod-usb-serial-simple=m
++
++# USB Wi-Fi adapters
++CONFIG_PACKAGE_kmod-rt2800-usb=m
++CONFIG_PACKAGE_kmod-rtl8xxxu=m
++CONFIG_PACKAGE_kmod-mt7601u=m
++CONFIG_PACKAGE_kmod-ath9k-htc=m
++
++# USB storage + filesystems
++CONFIG_PACKAGE_kmod-usb-storage=m
++CONFIG_PACKAGE_kmod-usb-storage-uas=m
++CONFIG_PACKAGE_kmod-usb-storage-extras=m
++CONFIG_PACKAGE_kmod-fs-ntfs3=m
++
++# USB HID / misc
++CONFIG_PACKAGE_kmod-usb-acm=m
++CONFIG_PACKAGE_kmod-usb-hid=m
++CONFIG_PACKAGE_kmod-hid-generic=m
++
++# --- Optional modules, second batch: VPN/IPsec, more crypto, more filesystems ---
++# Same rule as above: "=m" builds the module into the feed but does NOT install it.
++
++# VPN / IPsec / tunneling
++CONFIG_PACKAGE_kmod-ipsec=m
++CONFIG_PACKAGE_kmod-ipsec4=m
++CONFIG_PACKAGE_kmod-ipsec6=m
++CONFIG_PACKAGE_kmod-ipt-ipsec=m
++CONFIG_PACKAGE_kmod-xfrm-interface=m
++CONFIG_PACKAGE_kmod-nft-xfrm=m
++CONFIG_PACKAGE_kmod-pptp=m
++CONFIG_PACKAGE_kmod-pppol2tp=m
++CONFIG_PACKAGE_kmod-l2tp-ip=m
++CONFIG_PACKAGE_kmod-l2tp-eth=m
++CONFIG_PACKAGE_kmod-batman-adv=m
++CONFIG_PACKAGE_kmod-gre6=m
++CONFIG_PACKAGE_kmod-ip6-tunnel=m
++CONFIG_PACKAGE_kmod-iptunnel4=m
++CONFIG_PACKAGE_kmod-iptunnel6=m
++
++# Encryption / crypto (IPsec, dm-crypt/LUKS, legacy ciphers)
++CONFIG_PACKAGE_kmod-crypto-cbc=m
++CONFIG_PACKAGE_kmod-crypto-xts=m
++CONFIG_PACKAGE_kmod-crypto-sha1=m
++CONFIG_PACKAGE_kmod-crypto-md5=m
++CONFIG_PACKAGE_kmod-crypto-authenc=m
++CONFIG_PACKAGE_kmod-crypto-des=m
++CONFIG_PACKAGE_kmod-crypto-arc4=m
++CONFIG_PACKAGE_kmod-crypto-cts=m
++CONFIG_PACKAGE_kmod-crypto-essiv=m
++CONFIG_PACKAGE_kmod-crypto-pcbc=m
++CONFIG_PACKAGE_kmod-crypto-xcbc=m
++CONFIG_PACKAGE_kmod-crypto-michael-mic=m
++CONFIG_PACKAGE_kmod-crypto-echainiv=m
++CONFIG_PACKAGE_kmod-crypto-chacha20poly1305=m
++CONFIG_PACKAGE_kmod-crypto-deflate=m
++CONFIG_PACKAGE_kmod-crypto-user=m
++CONFIG_PACKAGE_kmod-crypto-md4=m
++CONFIG_PACKAGE_kmod-crypto-rmd160=m
++
++# Filesystems
++CONFIG_PACKAGE_kmod-fs-xfs=m
++CONFIG_PACKAGE_kmod-fuse=m
++CONFIG_PACKAGE_kmod-loop=m
++CONFIG_PACKAGE_kmod-fs-msdos=m
++CONFIG_PACKAGE_kmod-fs-cifs=m
++CONFIG_PACKAGE_kmod-fs-ksmbd=m
++CONFIG_PACKAGE_kmod-fs-nfs=m
++CONFIG_PACKAGE_kmod-fs-nfs-v3=m
++CONFIG_PACKAGE_kmod-fs-nfs-v4=m
++CONFIG_PACKAGE_kmod-fs-nfsd=m
++CONFIG_PACKAGE_kmod-fs-nfs-common=m
++CONFIG_PACKAGE_kmod-fs-hfsplus=m
++CONFIG_PACKAGE_kmod-fs-isofs=m
++CONFIG_PACKAGE_kmod-fs-udf=m
++CONFIG_PACKAGE_kmod-fs-jfs=m
++CONFIG_PACKAGE_kmod-fs-nilfs2=m
++CONFIG_PACKAGE_kmod-fs-cramfs=m
++CONFIG_PACKAGE_kmod-fs-autofs4=m
++CONFIG_PACKAGE_kmod-fs-9p=m
++CONFIG_PACKAGE_kmod-fs-netfs=m
++CONFIG_PACKAGE_kmod-fs-exportfs=m
++CONFIG_PACKAGE_kmod-fs-smbfs-common=m
++CONFIG_PACKAGE_kmod-nls-cp1250=m
++CONFIG_PACKAGE_kmod-nls-cp1251=m
++CONFIG_PACKAGE_kmod-nls-iso8859-2=m
++CONFIG_PACKAGE_kmod-nls-iso8859-15=m
++CONFIG_PACKAGE_kmod-nls-cp932=m
++CONFIG_PACKAGE_kmod-nls-cp936=m
++CONFIG_PACKAGE_kmod-nls-koi8r=m
++CONFIG_PACKAGE_kmod-nls-ucs2-utils=m
++
++# Bluetooth (extra transports)
++CONFIG_PACKAGE_kmod-btmrvl=m
++CONFIG_PACKAGE_kmod-btsdio=m
++
++# --- Optional kernel modules, third batch: what the upstream feeds expect ---
++# Measured 2026-10-31 against the OpenWrt 25.12.6 base / packages / luci /
++# routing / telephony indexes: these kmod-* packages are depended on by
++# upstream packages but were missing from our targets feed.  The feed was not
++# at fault -- our kernel config never enabled the driver, so no .ko was built
++# and no package was produced.  The visible symptom: installing
++# luci-app-ledtrig-usbport failed with "kmod-usb-ledtrig-usbport not found".
++# Same rule as the batches above: "=m" compiles and publishes the module but
++# never installs it, so the images keep their size.
++
++# QoS / shaping -- sqm-scripts, qos-scripts, trafficshaper, ratelimit
++CONFIG_PACKAGE_kmod-ifb=m
++CONFIG_PACKAGE_kmod-sched=m
++CONFIG_PACKAGE_kmod-sched-connmark=m
++CONFIG_PACKAGE_kmod-sched-act-vlan=m
++CONFIG_PACKAGE_kmod-sched-bpf=m
++CONFIG_PACKAGE_kmod-sched-flower=m
++
++# Tunnels, routing, netfilter -- keepalived, 6in4/6rd/6to4, nlbwmon, ss,
++# sing-box, ipvsadm, openvswitch, libreswan
++CONFIG_PACKAGE_kmod-macvlan=m
++CONFIG_PACKAGE_kmod-sit=m
++CONFIG_PACKAGE_kmod-ipip=m
++CONFIG_PACKAGE_kmod-ip-vti=m
++CONFIG_PACKAGE_kmod-ip6-vti=m
++CONFIG_PACKAGE_kmod-sctp=m
++CONFIG_PACKAGE_kmod-netlink-diag=m
++CONFIG_PACKAGE_kmod-inet-diag=m
++CONFIG_PACKAGE_kmod-nf-conntrack-netlink=m
++CONFIG_PACKAGE_kmod-nfnetlink-log=m
++CONFIG_PACKAGE_kmod-nft-bridge=m
++CONFIG_PACKAGE_kmod-nft-netdev=m
++CONFIG_PACKAGE_kmod-nft-queue=m
++CONFIG_PACKAGE_kmod-nf-ipvs=m
++CONFIG_PACKAGE_kmod-openvswitch=m
++
++# Storage -- mdadm, nbd, open-iscsi, device-mapper
++CONFIG_PACKAGE_kmod-md-mod=m
++CONFIG_PACKAGE_kmod-md-raid0=m
++CONFIG_PACKAGE_kmod-md-raid1=m
++CONFIG_PACKAGE_kmod-md-raid10=m
++CONFIG_PACKAGE_kmod-md-raid456=m
++CONFIG_PACKAGE_kmod-nbd=m
++CONFIG_PACKAGE_kmod-iscsi-initiator=m
++CONFIG_PACKAGE_kmod-dm=m
++
++# USB -- LED trigger (luci-app-ledtrig-usbport), USB/IP
++CONFIG_PACKAGE_kmod-usb-ledtrig-usbport=m
++CONFIG_PACKAGE_kmod-usbip=m
++CONFIG_PACKAGE_kmod-usbip-client=m
++CONFIG_PACKAGE_kmod-usbip-server=m
++
++# Misc -- bluld, spidev-test, pptpd
++CONFIG_PACKAGE_kmod-leds-uleds=m
++CONFIG_PACKAGE_kmod-spi-dev=m
++CONFIG_PACKAGE_kmod-mppe=m
++
++# --- Optional kernel modules, fourth batch: the rest of the upstream gap ---
++# Completes the 2026-10-31 audit: with batches one to three this covers every
++# kmod-* the upstream base / packages / luci / routing / telephony feeds
++# depend on and we can build.  Skipped, with reason:
++#   kmod-dahdi         -- the telephony feed is disabled (CONFIG_FEED_telephony)
++#   kmod-cryptodev     -- no such package in this tree
++#   kmod-ipt-rtpengine. -- a malformed dependency string upstream, not a package
++# The legacy iptables set is here too: nothing upstream ships the `iptables`
++# userspace for 25.12, so these modules currently have no consumer -- but they
++# cost only feed space, and their absence is what makes `apk add` of the
++# iptables-mod-* plugins fail.
++
++# Legacy netfilter (xtables) -- arptables, ebtables, iptables core matches
++CONFIG_PACKAGE_kmod-arptables=m
++CONFIG_PACKAGE_kmod-ebtables=m
++CONFIG_PACKAGE_kmod-ipt-conntrack=m
++CONFIG_PACKAGE_kmod-ipt-conntrack-extra=m
++CONFIG_PACKAGE_kmod-ipt-hashlimit=m
++CONFIG_PACKAGE_kmod-ipt-ipset=m
++CONFIG_PACKAGE_kmod-ipt-nat=m
++CONFIG_PACKAGE_kmod-ipt-nat6=m
++CONFIG_PACKAGE_kmod-ipt-nflog=m
++CONFIG_PACKAGE_kmod-ipt-physdev=m
++CONFIG_PACKAGE_kmod-ipt-raw=m
++CONFIG_PACKAGE_kmod-ipt-raw6=m
++
++# xtables-addons matches -- iptables-mod-{account,asn,chaos,condition,delude,
++# dhcpmac,dnetmap,fuzzy,geoip,iface,ipmark,ipp2p,ipv4options,length2,logmark,
++# lscan,lua,proto,psd,quota2,sysrq,tarpit}
++CONFIG_PACKAGE_kmod-ipt-account=m
++CONFIG_PACKAGE_kmod-ipt-asn=m
++CONFIG_PACKAGE_kmod-ipt-chaos=m
++CONFIG_PACKAGE_kmod-ipt-condition=m
++CONFIG_PACKAGE_kmod-ipt-delude=m
++CONFIG_PACKAGE_kmod-ipt-dhcpmac=m
++CONFIG_PACKAGE_kmod-ipt-dnetmap=m
++CONFIG_PACKAGE_kmod-ipt-fuzzy=m
++CONFIG_PACKAGE_kmod-ipt-geoip=m
++CONFIG_PACKAGE_kmod-ipt-iface=m
++CONFIG_PACKAGE_kmod-ipt-ipmark=m
++CONFIG_PACKAGE_kmod-ipt-ipp2p=m
++CONFIG_PACKAGE_kmod-ipt-ipv4options=m
++CONFIG_PACKAGE_kmod-ipt-length2=m
++CONFIG_PACKAGE_kmod-ipt-logmark=m
++CONFIG_PACKAGE_kmod-ipt-lscan=m
++CONFIG_PACKAGE_kmod-ipt-lua=m
++CONFIG_PACKAGE_kmod-ipt-proto=m
++CONFIG_PACKAGE_kmod-ipt-psd=m
++CONFIG_PACKAGE_kmod-ipt-quota2=m
++CONFIG_PACKAGE_kmod-ipt-sysrq=m
++CONFIG_PACKAGE_kmod-ipt-tarpit=m
++
++# Storage / filesystems / capture / misc
++CONFIG_PACKAGE_kmod-fs-afs=m
++CONFIG_PACKAGE_kmod-macremapper=m
++CONFIG_PACKAGE_kmod-mdio-netlink=m
++CONFIG_PACKAGE_kmod-netatop=m
++CONFIG_PACKAGE_kmod-ovpn-backports=m
++CONFIG_PACKAGE_kmod-video-qcom-venus=m
++
++# ATM + audio (no consumer on this SoC, kept for completeness)
++CONFIG_PACKAGE_kmod-pppoa=m
++CONFIG_PACKAGE_kmod-solos-pci=m
++CONFIG_PACKAGE_kmod-sound-core=m
++CONFIG_PACKAGE_kmod-sound-msm8916-voice=m
++CONFIG_PACKAGE_kmod-usb-audio=m
++
++
++
++
++
++CONFIG_PACKAGE_kmod-ipt-nfqueue=m
++# CONFIG_FEED_telephony is not set
++# CONFIG_FEED_video is not set
++
++CONFIG_VERSIONOPT=y
++CONFIG_VERSION_FILENAMES=n
++CONFIG_VERSION_DIST="msm8916-openwrt"
++CONFIG_VERSION_NUMBER="25.12.6-r10"
++CONFIG_VERSION_CODE=""
++CONFIG_VERSION_REPO="https://akbar-npj.github.io/msm8916-openwrt/releases/25.12.6"
++CONFIG_VERSION_HOME_URL="https://github.com/xToshiro/mifi-jz08c-openwrt"
++CONFIG_VERSION_BUG_URL="https://github.com/xToshiro/mifi-jz08c-openwrt/issues"
++
++# V40: fora da imagem, mas compilado para instalar depois
++CONFIG_PACKAGE_kmod-wireguard=m
++CONFIG_PACKAGE_wireguard-tools=m
++CONFIG_PACKAGE_luci-proto-wireguard=m
++
++# V40: nome neutro na assinatura do kernel
++CONFIG_KERNEL_BUILD_USER="xToshiro"
++CONFIG_KERNEL_BUILD_DOMAIN="mifi-jz08c"
+diff --git a/msm89xx/base-files/etc/apk/commit_hooks.d/10-apk-key-refresh b/msm89xx/base-files/etc/apk/commit_hooks.d/10-apk-key-refresh
+deleted file mode 100755
+index 5a81abc..0000000
+--- a/msm89xx/base-files/etc/apk/commit_hooks.d/10-apk-key-refresh
++++ /dev/null
+@@ -1,12 +0,0 @@
+-#!/bin/sh
+-# apk commit hook: refresh the feed signing key before a package operation
+-# commits, so a key that rotated while the device was running cannot make the
+-# next install fail with "UNTRUSTED signature".
+-#
+-# One attempt, no retries (apk only reaches the commit stage after a
+-# successful download, so the network is proven up).  ALWAYS exit 0: a
+-# non-zero pre-commit hook aborts the whole transaction.
+-
+-RETRIES=1 DELAY=0 /usr/sbin/apk-key-refresh
+-
+-exit 0
+diff --git a/msm89xx/base-files/etc/hotplug.d/iface/99-apk-key-refresh b/msm89xx/base-files/etc/hotplug.d/iface/99-apk-key-refresh
+deleted file mode 100755
+index 2e39184..0000000
+--- a/msm89xx/base-files/etc/hotplug.d/iface/99-apk-key-refresh
++++ /dev/null
+@@ -1,16 +0,0 @@
+-#!/bin/sh
+-# Refresh the feed signing key whenever a network interface comes up.
+-#
+-# The boot-time run (init.d/apk-key-refresh) may have found no network yet --
+-# the modem takes about a minute to attach -- and a device that gets its
+-# connection later (WWAN attach, station associate, WAN cable) would keep a
+-# stale key until the next reboot.  One attempt, no retries: a hotplug script
+-# must never block, and apk-key-refresh is a no-op when the key already
+-# matches (it only replaces the file on an actual difference).
+-
+-[ "$ACTION" = "ifup" ] || exit 0
+-[ "$INTERFACE" = "lo" ] && exit 0
+-
+-RETRIES=1 DELAY=0 /usr/sbin/apk-key-refresh
+-
+-exit 0
+diff --git a/msm89xx/base-files/etc/init.d/apk-key-refresh b/msm89xx/base-files/etc/init.d/apk-key-refresh
+deleted file mode 100755
+index f9107cc..0000000
+--- a/msm89xx/base-files/etc/init.d/apk-key-refresh
++++ /dev/null
+@@ -1,25 +0,0 @@
+-#!/bin/sh /etc/rc.common
+-# SPDX-License-Identifier: GPL-2.0-only
+-#
+-# apk-key-refresh -- keep the custom-feed signing key in sync with the
+-# canonical key published at a stable URL.  See /usr/sbin/apk-key-refresh.
+-
+-START=98
+-STOP=10
+-USE_PROCD=1
+-
+-start_service() {
+-	procd_open_instance
+-	procd_set_param command /usr/sbin/apk-key-refresh
+-	# No `respawn` here: this is a one-shot, not a daemon.  The script
+-	# carries its own boot-time retry loop (15 tries, 20 s apart) to ride
+-	# out the modem attach delay, and it exits 1 (with a log line) when the
+-	# feed URL stays unreachable.  With `respawn 3600 5 5` procd counted that
+-	# expected offline exit as a crash and respawned it, so every boot before
+-	# the modem is up ended in "Instance apk-key-refresh::instance1 s in a
+-	# crash loop 6 crashes" -- a false alarm on a device whose whole job is
+-	# being offline for the first minute.
+-	procd_set_param stdout 1
+-	procd_set_param stderr 1
+-	procd_close_instance
+-}
+diff --git a/msm89xx/base-files/etc/profile.d/99-apk-key-refresh.sh b/msm89xx/base-files/etc/profile.d/99-apk-key-refresh.sh
+deleted file mode 100644
+index 7a7a554..0000000
+--- a/msm89xx/base-files/etc/profile.d/99-apk-key-refresh.sh
++++ /dev/null
+@@ -1,20 +0,0 @@
+-# Interactive shells: heal a stale feed signing key before apk touches the
+-# feed, so a device running an old image cannot fail `apk update` with
+-# "UNTRUSTED signature".
+-#
+-# The refresh is best-effort: it warns (on stderr) when the key is stale and
+-# when a refresh attempt fails, but it NEVER blocks or fails the apk command --
+-# `command apk` always runs, whatever the refresh did.  A function, not an
+-# alias: no recursion.  Non-interactive callers are covered by the boot-time
+-# run, the iface hotplug hook and the apk commit hook instead.
+-
+-if [ -x /usr/sbin/apk-key-refresh ]; then
+-	apk() {
+-		case "${1:-}" in
+-			update|add|upgrade|fix)
+-				RETRIES=1 DELAY=0 /usr/sbin/apk-key-refresh
+-				;;
+-		esac
+-		command apk "$@"
+-	}
+-fi
+diff --git a/msm89xx/base-files/etc/uci-defaults/96-apk-key-refresh b/msm89xx/base-files/etc/uci-defaults/96-apk-key-refresh
+deleted file mode 100755
+index 69bc604..0000000
+--- a/msm89xx/base-files/etc/uci-defaults/96-apk-key-refresh
++++ /dev/null
+@@ -1,9 +0,0 @@
+-#!/bin/sh
+-# Enable the custom-feed signing-key self-heal service on every boot.  A device
+-# flashed with an image that embedded a stale key would otherwise reject the
+-# feed with "UNTRUSTED signature"; this keeps it in sync with the canonical key
+-# at the stable URL.  See /usr/sbin/apk-key-refresh.
+-
+-[ -x /etc/init.d/apk-key-refresh ] && /etc/init.d/apk-key-refresh enable
+-
+-exit 0
+diff --git a/msm89xx/base-files/usr/sbin/wifi-defaults b/msm89xx/base-files/usr/sbin/wifi-defaults
+index 2a5238e..4c437b6 100755
+--- a/msm89xx/base-files/usr/sbin/wifi-defaults
++++ b/msm89xx/base-files/usr/sbin/wifi-defaults
+@@ -24,6 +24,7 @@
+ #
+ 
+ for _radio in $(uci show wireless 2>/dev/null | sed -n 's/^\(wireless\.[^.]*\)=wifi-device$/\1/p'); do
++	[ -n "$(uci -q get "$_radio.country")" ] || uci set "$_radio.country=BR"
+ 	[ -n "$(uci -q get "$_radio.txpower")" ] && continue
+ 	uci set "$_radio.txpower=20"
+ done
+diff --git a/msm89xx/image/msm8916.mk b/msm89xx/image/msm8916.mk
+index 0d85cf7..ac6d1ad 100644
+--- a/msm89xx/image/msm8916.mk
++++ b/msm89xx/image/msm8916.mk
+@@ -308,4 +308,27 @@ define Device/generic-mf800b-lcd
+ endef
+ TARGET_DEVICES += generic-mf800b-lcd
+ 
++define Device/generic-jz08c-v40
++	$(Device/msm8916)
++	DEVICE_VENDOR := Generic
++	DEVICE_MODEL := JZ08C V40 4G LTE MiFi
++	DEVICE_DTS := msm8916-generic-jz08c-v40
++	SUPPORTED_DEVICES := jz08c-v40,generic
++	FILESYSTEMS := squashfs
++	GPT_TOT_SECTORS := 7634944
++	GPT_RECOVERY := 1
++	DEVICE_PACKAGES := msm89xx-scripts wpad-basic-wolfssl rmtfs uci-usb-gadget \
++		block-mount f2fs-tools tar msm-firmware-dumper reboot-edl \
++		qcom-carrier-autocfg 464xlat kmod-nat46 luci-app-battery mifi-jz08c \
++		-kmod-btqcomsmd -kmod-btqca -bluez-daemon -bluez-utils -bluez-tools \
++		-bt-ssp-guard -bt-spp -luci-app-tailscale-community -zerotier \
++		-luci-app-wol -etherwake -luci-app-filemanager -luci-app-sms-manager \
++		-luci-app-clients -luci-app-cpu-perf -luci-app-update-notify \
++		-luci-app-firmware-upgrade -luci-app-wifi-sta -luci-theme-feelgood \
++		-wireguard-tools -kmod-wireguard -luci-proto-wireguard \
++		-strace -trace-cmd -libtraceevent -libtracefs -rrdtool1 -librrd1 \
++		-lm-sensors -libsensors -mtools -xxd
++endef
++TARGET_DEVICES += generic-jz08c-v40
++
+ endif
+diff --git a/msm89xx/patches/801-arm64-dts-qcom-add-devices-makefile.patch b/msm89xx/patches/801-arm64-dts-qcom-add-devices-makefile.patch
+index f6a8e84..424d5d6 100644
+--- a/msm89xx/patches/801-arm64-dts-qcom-add-devices-makefile.patch
++++ b/msm89xx/patches/801-arm64-dts-qcom-add-devices-makefile.patch
+@@ -6,7 +6,7 @@ the qcom Makefile.
+ 
+ --- a/arch/arm64/boot/dts/qcom/Makefile
+ +++ b/arch/arm64/boot/dts/qcom/Makefile
+-@@ -50,6 +50,18 @@ dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-samsu
++@@ -50,6 +50,19 @@ dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-samsu
+  dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-samsung-gt58.dtb
+  dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-samsung-j3ltetw.dtb
+  dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-samsung-j5.dtb
+@@ -22,6 +22,7 @@ the qcom Makefile.
+ +dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-generic-mifid.dtb
+ +dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-generic-jz08c-v50.dtb
+ +dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-generic-mf800b-lcd.dtb
+++dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-generic-jz08c-v40.dtb
+  dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-samsung-j5x.dtb
+  dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-samsung-rossa.dtb
+  dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-samsung-serranove.dtb
+diff --git a/msm89xx/patches/889-arm64-dts-qcom-add-msm8916-generic-jz08c-v40.patch b/msm89xx/patches/889-arm64-dts-qcom-add-msm8916-generic-jz08c-v40.patch
+new file mode 100644
+index 0000000..f42567b
+--- /dev/null
++++ b/msm89xx/patches/889-arm64-dts-qcom-add-msm8916-generic-jz08c-v40.patch
+@@ -0,0 +1,250 @@
++--- /dev/null
+++++ b/arch/arm64/boot/dts/qcom/msm8916-generic-jz08c-v40.dts
++@@ -0,0 +1,247 @@
+++// SPDX-License-Identifier: GPL-2.0-only
+++/*
+++ * JZ08C V40 4G LTE MiFi - Generic MSM8916 board.
+++ *
+++ * LED-only board, PCB JZ08C_V40_20250423. GPIOs from the stock DTB.
+++ */
+++
+++/dts-v1/;
+++
+++#include "msm8916-ufi.dtsi"
+++
+++#include <dt-bindings/gpio/gpio.h>
+++#include <dt-bindings/leds/common.h>
+++#include <dt-bindings/input/linux-event-codes.h>
+++
+++/ {
+++	model = "JZ08C V40 4G LTE MiFi";
+++	compatible = "jz08c-v40,generic", "qcom,msm8916";
+++
+++	/*
+++	 * Pack label: 515060AR, 3.8 V, 2100 mAh, 4.35 V charge limit.
+++	 * Stock firmware charges to 4.20 V only; keep that. The OCV curve
+++	 * is the generic one from the stock DTB.
+++	 */
+++	battery: battery {
+++		compatible = "simple-battery";
+++		voltage-min-design-microvolt = <3400000>;
+++		voltage-max-design-microvolt = <4200000>;
+++		charge-full-design-microamp-hours = <2100000>;
+++		charge-term-current-microamp = <100000>;
+++		constant-charge-current-max-microamp = <1000000>;
+++		constant-charge-voltage-max-microvolt = <4200000>;
+++		ocv-capacity-celsius = <(-20) 0 25 40 60>;
+++		ocv-capacity-table-0 =
+++			<4175000 100>, <4097000 95>, <4039000 90>, <3963000 85>,
+++			<3920000 80>, <3887000 75>, <3856000 70>, <3830000 65>,
+++			<3808000 60>, <3793000 55>, <3779000 50>, <3768000 45>,
+++			<3757000 40>, <3746000 35>, <3734000 30>, <3722000 25>,
+++			<3707000 20>, <3693000 16>, <3678000 13>, <3664000 11>,
+++			<3656000 10>, <3646000 9>, <3634000 8>, <3618000 7>,
+++			<3599000 6>, <3573000 5>, <3541000 4>, <3496000 3>,
+++			<3428000 2>, <3312000 1>, <3000000 0>;
+++		ocv-capacity-table-1 =
+++			<4173000 100>, <4111000 95>, <4075000 90>, <4017000 85>,
+++			<3969000 80>, <3932000 75>, <3898000 70>, <3868000 65>,
+++			<3843000 60>, <3821000 55>, <3803000 50>, <3788000 45>,
+++			<3779000 40>, <3771000 35>, <3762000 30>, <3747000 25>,
+++			<3721000 20>, <3705000 16>, <3698000 13>, <3693000 11>,
+++			<3690000 10>, <3687000 9>, <3683000 8>, <3677000 7>,
+++			<3667000 6>, <3645000 5>, <3607000 4>, <3550000 3>,
+++			<3469000 2>, <3342000 1>, <3000000 0>;
+++		ocv-capacity-table-2 =
+++			<4167000 100>, <4112000 95>, <4072000 90>, <4025000 85>,
+++			<3984000 80>, <3957000 75>, <3929000 70>, <3900000 65>,
+++			<3858000 60>, <3827000 55>, <3807000 50>, <3792000 45>,
+++			<3780000 40>, <3772000 35>, <3765000 30>, <3753000 25>,
+++			<3731000 20>, <3704000 16>, <3687000 13>, <3683000 11>,
+++			<3682000 10>, <3681000 9>, <3680000 8>, <3676000 7>,
+++			<3667000 6>, <3638000 5>, <3591000 4>, <3528000 3>,
+++			<3445000 2>, <3308000 1>, <3000000 0>;
+++		ocv-capacity-table-3 =
+++			<4162000 100>, <4110000 95>, <4068000 90>, <4026000 85>,
+++			<3989000 80>, <3958000 75>, <3928000 70>, <3901000 65>,
+++			<3863000 60>, <3827000 55>, <3808000 50>, <3793000 45>,
+++			<3780000 40>, <3768000 35>, <3759000 30>, <3744000 25>,
+++			<3722000 20>, <3696000 16>, <3678000 13>, <3676000 11>,
+++			<3675000 10>, <3674000 9>, <3672000 8>, <3668000 7>,
+++			<3655000 6>, <3623000 5>, <3575000 4>, <3511000 3>,
+++			<3423000 2>, <3280000 1>, <3000000 0>;
+++		ocv-capacity-table-4 =
+++			<4157000 100>, <4107000 95>, <4064000 90>, <4025000 85>,
+++			<3988000 80>, <3955000 75>, <3925000 70>, <3898000 65>,
+++			<3862000 60>, <3827000 55>, <3807000 50>, <3792000 45>,
+++			<3779000 40>, <3768000 35>, <3749000 30>, <3730000 25>,
+++			<3709000 20>, <3683000 16>, <3667000 13>, <3665000 11>,
+++			<3664000 10>, <3662000 9>, <3661000 8>, <3656000 7>,
+++			<3639000 6>, <3603000 5>, <3554000 4>, <3490000 3>,
+++			<3400000 2>, <3250000 1>, <3000000 0>;
+++	};
+++};
+++
+++&reserved_memory {
+++	ramoops@8db00000 {
+++		compatible = "ramoops";
+++		reg = <0x0 0x8db00000 0x0 0x00100000>;
+++		record-size = <0x00040000>;
+++		console-size = <0x00040000>;
+++		pmsg-size = <0x00040000>;
+++		ecc-size = <16>;
+++	};
+++};
+++
+++&{/leds} {
+++	/delete-node/ led-r;
+++	/delete-node/ led-g;
+++	/delete-node/ led-b;
+++
+++	led-green {
+++		label = "green";
+++		gpios = <&tlmm 120 GPIO_ACTIVE_HIGH>;
+++		color = <LED_COLOR_ID_GREEN>;
+++		default-state = "off";
+++	};
+++	led-green-sec {
+++		label = "green_sec";
+++		gpios = <&tlmm 117 GPIO_ACTIVE_HIGH>;
+++		color = <LED_COLOR_ID_GREEN>;
+++		default-state = "off";
+++	};
+++	led-green2 {
+++		label = "green2";
+++		gpios = <&tlmm 11 GPIO_ACTIVE_HIGH>;
+++		color = <LED_COLOR_ID_GREEN>;
+++		default-state = "off";
+++	};
+++	led-green2-sec {
+++		label = "green2_sec";
+++		gpios = <&tlmm 121 GPIO_ACTIVE_HIGH>;
+++		color = <LED_COLOR_ID_GREEN>;
+++		default-state = "off";
+++	};
+++	led-yellow {
+++		label = "yellow";
+++		gpios = <&tlmm 9 GPIO_ACTIVE_HIGH>;
+++		color = <LED_COLOR_ID_AMBER>;
+++		default-state = "off";
+++	};
+++	led-yellow-sec {
+++		label = "yellow_sec";
+++		gpios = <&tlmm 31 GPIO_ACTIVE_HIGH>;
+++		color = <LED_COLOR_ID_AMBER>;
+++		default-state = "off";
+++	};
+++	led-blue {
+++		label = "blue";
+++		gpios = <&tlmm 7 GPIO_ACTIVE_HIGH>;
+++		color = <LED_COLOR_ID_BLUE>;
+++		default-state = "on";
+++	};
+++	led-blue-sec {
+++		label = "blue_sec";
+++		gpios = <&tlmm 6 GPIO_ACTIVE_HIGH>;
+++		color = <LED_COLOR_ID_BLUE>;
+++		default-state = "off";
+++	};
+++	led-red2 {
+++		label = "red2";
+++		gpios = <&tlmm 8 GPIO_ACTIVE_HIGH>;
+++		color = <LED_COLOR_ID_RED>;
+++		default-state = "off";
+++	};
+++	led-red2-sec {
+++		label = "red2_sec";
+++		gpios = <&tlmm 10 GPIO_ACTIVE_HIGH>;
+++		color = <LED_COLOR_ID_RED>;
+++		default-state = "off";
+++	};
+++	led-red {
+++		label = "red";
+++		gpios = <&tlmm 36 GPIO_ACTIVE_HIGH>;
+++		color = <LED_COLOR_ID_RED>;
+++		default-state = "off";
+++	};
+++	led-red-sec {
+++		label = "red_sec";
+++		gpios = <&tlmm 119 GPIO_ACTIVE_HIGH>;
+++		color = <LED_COLOR_ID_RED>;
+++		default-state = "off";
+++	};
+++};
+++
+++&gpio_leds_default {
+++	pins = "gpio6", "gpio7", "gpio8", "gpio9", "gpio10", "gpio11",
+++	       "gpio31", "gpio36", "gpio117", "gpio119", "gpio120", "gpio121";
+++};
+++
+++/* Stock key_f2 on GPIO37 idles low, same wiring as the JZ0145 reset key.
+++ * Stock key_f3 (GPIO107, active low) is left out until identified. */
+++&button_restart {
+++	gpios = <&tlmm 37 GPIO_ACTIVE_HIGH>;
+++};
+++
+++&button_default {
+++	pins = "gpio37";
+++	bias-pull-down;
+++};
+++
+++/* Physical SIM selected, levels read from the running stock firmware. */
+++&mpss {
+++	pinctrl-0 = <&sim_ctrl_default>;
+++	pinctrl-names = "default";
+++};
+++
+++&tlmm {
+++	sim_ctrl_default: sim-ctrl-default-state {
+++		sim-low-pins {
+++			pins = "gpio20", "gpio22", "gpio23";
+++			function = "gpio";
+++			bias-disable;
+++			output-low;
+++		};
+++
+++		sim-sel-pins {
+++			pins = "gpio1";
+++			function = "gpio";
+++			bias-disable;
+++			output-high;
+++		};
+++	};
+++};
+++
+++/* MPSS.DPM.1.0 baseband, same family as the JZ08C V50. */
+++&bam_dmux {
+++	qcom,a2-pin;
+++};
+++
+++/* pm8916_usbin and pm8916_charger both claim SPMI 0x1300 and
+++ * the VBUS interrupt. Bind the charger: it also supplies the
+++ * extcon the MSM HS PHY needs to enumerate the gadget. */
+++&pm8916_usbin {
+++	status = "disabled";
+++};
+++
+++&pm8916_charger {
+++	monitored-battery = <&battery>;
+++
+++	/* Stock vddsafe is 4.20 V. */
+++	qcom,fast-charge-safe-voltage = <4200000>;
+++	qcom,fast-charge-safe-current = <1000000>;
+++
+++	status = "okay";
+++};
+++
+++&usb {
+++	dr_mode = "peripheral";
+++	extcon = <&pm8916_charger>;
+++};
+++
+++&usb_hs_phy {
+++	extcon = <&pm8916_charger>;
+++};
+++
+++&pm8916_bms {
+++	monitored-battery = <&battery>;
+++	power-supplies = <&pm8916_charger>;
+++	status = "okay";
+++};
+diff --git a/packages/luci-app-battery/root/usr/lib/lua/luci/view/battery/status.htm b/packages/luci-app-battery/root/usr/lib/lua/luci/view/battery/status.htm
+index 0b23ab5..550d2b3 100644
+--- a/packages/luci-app-battery/root/usr/lib/lua/luci/view/battery/status.htm
++++ b/packages/luci-app-battery/root/usr/lib/lua/luci/view/battery/status.htm
+@@ -95,12 +95,12 @@
+ 
+ 		<div class="bat-row">
+ 			<span class="lbl"><%:Battery status%></span>
+-			<span class="val <%=d.stclass%>"><%=d.status%></span>
++			<span class="val <%=d.stclass%>"><%=translate(d.status)%></span>
+ 		</div>
+ 
+ 		<div class="bat-row">
+ 			<span class="lbl"><%:Health%></span>
+-			<span class="val"><%=d.health%></span>
++			<span class="val"><%=translate(d.health)%></span>
+ 		</div>
+ 
+ 		<div class="bat-row">
+diff --git a/packages/msm89xx-scripts/root/usr/sbin/time-sync b/packages/msm89xx-scripts/root/usr/sbin/time-sync
+index 691c139..479bf46 100755
+--- a/packages/msm89xx-scripts/root/usr/sbin/time-sync
++++ b/packages/msm89xx-scripts/root/usr/sbin/time-sync
+@@ -46,7 +46,7 @@ TIME_FILE=${TIME_SYNC_TIME_FILE:-/etc/time-last}
+ YEAR_FLOOR=${TIME_SYNC_YEAR_FLOOR:-2024}
+ QMI_DEV=${TIME_SYNC_QMI_DEV:-/dev/wwan0qmi0}
+ GEO_URL=${TIME_SYNC_GEO_URL:-https://ipapi.co/json/}
+-GEO_ENABLED=${TIME_SYNC_GEO:-1}
++GEO_ENABLED=${TIME_SYNC_GEO:-0}
+ SAVE_INTERVAL=${TIME_SYNC_SAVE_INTERVAL:-1800}
+ NTP_TIMEOUT=${TIME_SYNC_NTP_TIMEOUT:-8}
+ SYSTEM_INIT=${TIME_SYNC_SYSTEM_INIT:-/etc/init.d/system}
+diff --git a/packages/qcom-carrier-autocfg/files/custom-apns.tsv b/packages/qcom-carrier-autocfg/files/custom-apns.tsv
+index 14bd2c8..2482960 100644
+--- a/packages/qcom-carrier-autocfg/files/custom-apns.tsv
++++ b/packages/qcom-carrier-autocfg/files/custom-apns.tsv
+@@ -21,3 +21,13 @@
+ # 405861	Reliance Jio	jionet	ipv4v6	4g	generic/apac/reliance/commerci/mcfg_sw.mbn
+ #
+ # Add your custom carrier entries below:
++
++# Brasil (dados derivados do AOSP, Apache-2.0)
++72406	Vivo	zap.vivo.com.br	ipv4v6	3g|4g	generic/common/row/gen_3gpp/mcfg_sw.mbn
++72410	Vivo	zap.vivo.com.br	ipv4v6	3g|4g	generic/common/row/gen_3gpp/mcfg_sw.mbn
++72411	Vivo	zap.vivo.com.br	ipv4v6	3g|4g	generic/common/row/gen_3gpp/mcfg_sw.mbn
++72423	Vivo	zap.vivo.com.br	ipv4v6	3g|4g	generic/common/row/gen_3gpp/mcfg_sw.mbn
++72405	Claro	java.claro.com.br	ipv4	3g|4g	generic/common/row/gen_3gpp/mcfg_sw.mbn
++72402	TIM	timbrasil.br	ipv4v6	3g|4g	generic/common/row/gen_3gpp/mcfg_sw.mbn
++72403	TIM	timbrasil.br	ipv4v6	3g|4g	generic/common/row/gen_3gpp/mcfg_sw.mbn
++72404	TIM	timbrasil.br	ipv4v6	3g|4g	generic/common/row/gen_3gpp/mcfg_sw.mbn

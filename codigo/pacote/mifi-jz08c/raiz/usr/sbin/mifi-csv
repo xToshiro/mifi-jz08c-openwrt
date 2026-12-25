@@ -1,0 +1,10 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Entrega o registro cru do mifi-stats: mifi-csv tudo|7|30 (dias). Colunas descritas em mifi-stats.
+# O navegador monta os CSV e resumos: em awk, com o registro cheio, levaria mais de 30 s.
+D=${MIFI_TMP:-/tmp/mifi}; L=${MIFI_LOG:-/etc/mifi}/registro
+case "$1" in
+tudo) cat $L.3.csv $L.2.csv $L.1.csv $L.csv $D/novo.csv 2>/dev/null; exit 0;;
+7|30) cat $L.2.csv $L.1.csv $L.csv $D/novo.csv 2>/dev/null | tail -n $(($1 * 725));;
+*) echo "uso: mifi-csv tudo|7|30" >&2; exit 1;;
+esac

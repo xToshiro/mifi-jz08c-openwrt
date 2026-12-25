@@ -1,0 +1,120 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: pt_BR\n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+
+msgid "Battery & Charge Limit"
+msgstr "Bateria e limite de carga"
+
+msgid "Live status"
+msgstr "Agora"
+
+msgid "Charge"
+msgstr "Carga"
+
+msgid "Battery status"
+msgstr "Estado da bateria"
+
+msgid "Health"
+msgstr "Saúde"
+
+msgid "Battery voltage"
+msgstr "Tensão da bateria"
+
+msgid "Battery temperature"
+msgstr "Temperatura da bateria"
+
+msgid "VADC"
+msgstr "VADC"
+
+msgid "Charger"
+msgstr "Carregador"
+
+msgid "Online"
+msgstr "Conectado"
+
+msgid "Offline"
+msgstr "Desconectado"
+
+msgid "Charge current"
+msgstr "Corrente de carga"
+
+msgid "Charge enabled"
+msgstr "Carga ligada"
+
+msgid "Charge voltage max"
+msgstr "Tensão máxima de carga"
+
+msgid "Runtime on battery"
+msgstr "Tempo na bateria"
+
+msgid "On battery for"
+msgstr "Na bateria há"
+
+msgid "On AC power"
+msgstr "Na tomada"
+
+msgid "Estimated remaining"
+msgstr "Tempo restante estimado"
+
+msgid "Discharge rate"
+msgstr "Consumo"
+
+msgid "Estimated full runtime"
+msgstr "Duração estimada da carga cheia"
+
+msgid "Session start"
+msgstr "Início do uso"
+
+msgid "needs about five minutes of discharge"
+msgstr "precisa de uns cinco minutos fora da tomada"
+
+msgid "Last session"
+msgstr "Último uso"
+
+msgid "The estimate is derived from the capacity drop since the charger was unplugged, because the PM8916 gauge exposes no current_now."
+msgstr "A estimativa usa a queda da carga desde que o carregador foi desconectado, porque este aparelho não mede a corrente consumida."
+
+msgid "Charging control"
+msgstr "Controle da carga"
+
+msgid "Enable charging"
+msgstr "Ligar a carga"
+
+msgid "Disable charging"
+msgstr "Desligar a carga"
+
+msgid "Disabling charging only clears the charger enable bit; with the charger offline the PMIC ignores it. The charge limit below re-asserts the bit on its own schedule."
+msgstr "Só tem efeito com o carregador conectado. Se o limite de carga abaixo estiver ligado, ele pode religar a carga sozinho."
+
+msgid "Charge limit"
+msgstr "Limite de carga"
+
+msgid "Stop charging at"
+msgstr "Parar de carregar em"
+
+msgid "Resume at"
+msgstr "Voltar a carregar em"
+
+msgid "Not charging"
+msgstr "Sem carregar"
+
+msgid "Charging"
+msgstr "Carregando"
+
+msgid "Discharging"
+msgstr "Descarregando"
+
+msgid "Full"
+msgstr "Cheia"
+
+msgid "Good"
+msgstr "Boa"
+
+msgid "Overheat"
+msgstr "Quente demais"
+
+msgid "Cold"
+msgstr "Fria demais"
+
