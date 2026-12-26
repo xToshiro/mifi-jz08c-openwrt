@@ -122,7 +122,7 @@ Ligar o modem com o Reset apertado para em fastboot, com os LEDs apagados. Ele s
 | A imagem desta versão | gravada em um modem real |
 | Desligar, dormir no cabo e religar pelo botão | funciona em um modem real |
 | Entrar em fastboot com o Reset e passar para EDL | funciona em um modem real |
-| Dois toques para reiniciar e Reset para apagar as configurações | funcionam em um modem real, com o aperto simulado por programa; falta testar com o dedo |
+| Dois toques para reiniciar e Reset para apagar as configurações | funcionam em um modem real |
 | Internet com chip da operadora | funciona em um modem real, com chip da Claro no 4G |
 | Volta ao Android (`--voltar-android`) | funciona em um modem real |
 
