@@ -21,7 +21,10 @@ set luci.main.mediaurlbase='/luci-static/mifi'
 set luci.main.lang='pt_br'
 set system.@system[0].zonename='America/Sao Paulo'
 set system.@system[0].timezone='<-03>3'
+set system.@system[0].ttylogin='1'
 set usbgadget.acm.shell='0'
+set network.lan.ipaddr='192.168.8.1/24'
+commit network
 commit luci
 commit system
 commit usbgadget

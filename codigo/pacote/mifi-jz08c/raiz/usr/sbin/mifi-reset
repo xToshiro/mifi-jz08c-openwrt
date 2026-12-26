@@ -1,0 +1,35 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Escuta o botao Reset, que nesta placa e ligado ao chip de energia (linha RESIN) e
+# por isso nao gera os eventos de botao comuns. Segurar 5 s e soltar restaura o padrao.
+# So age ao soltar: ligar com ele apertado faz o carregador parar em fastboot.
+SEGURAR=5
+dev=
+while [ -z "$dev" ]; do
+	for d in /sys/class/input/input*; do
+		[ "$(cat "$d/name" 2>/dev/null)" = pm8941_resin ] && dev=$(ls "$d" | grep '^event')
+	done
+	[ -n "$dev" ] || sleep 5
+done
+agora() { read -r u _ < /proc/uptime; echo "${u%.*}${u#*.}"; }
+exec 3< "/dev/input/$dev" || exit 1
+inicio= luz=
+while :; do
+	ev=$(dd bs=24 count=1 <&3 2>/dev/null | hexdump -v -e '1/1 "%02x"')
+	[ -n "$ev" ] || exit 1
+	case "$ev" in
+	*0100980101000000)
+		inicio=$(agora)
+		# a luz que vai e volta avisa que ja pode soltar
+		( sleep $SEGURAR; exec /etc/init.d/mifi-leds shutdown ) 3<&- &
+		luz=$! ;;
+	*0100980100000000)
+		[ -n "$inicio" ] || continue
+		tempo=$(($(agora) - inicio)); inicio=
+		if [ $tempo -ge $((SEGURAR * 100)) ]; then
+			ACTION=released SEEN=$((tempo / 100)) BUTTON=reset /etc/rc.button/reset
+		else
+			kill $luz 2>/dev/null
+		fi ;;
+	esac
+done

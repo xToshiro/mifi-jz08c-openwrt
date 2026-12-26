@@ -201,7 +201,7 @@ luci-proto-ipv6 - 26.288.56989~75a306d
 luci-proto-modemmanager - 26.288.56989~75a306d
 luci-proto-ppp - 26.288.56989~75a306d
 luci-theme-bootstrap - 26.288.56989~75a306d
-mifi-jz08c - 1.0.0-r1
+mifi-jz08c - 1.1.0-r1
 mkf2fs - 1.16.0-r4
 modemmanager - 1.24.0-r11
 mount-utils - 2.41.5-r1

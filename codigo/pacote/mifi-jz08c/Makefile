@@ -2,7 +2,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=mifi-jz08c
-PKG_VERSION:=1.0.0
+PKG_VERSION:=1.1.0
 PKG_RELEASE:=1
 PKG_LICENSE:=GPL-3.0-or-later Apache-2.0 GPL-2.0-only
 PKG_BUILD_DEPENDS:=luci-base/host
@@ -15,7 +15,7 @@ define Package/mifi-jz08c
   TITLE:=Interface, LEDs e registro de sinal da MiFi JZ08C V40
   URL:=https://github.com/xToshiro/mifi-jz08c-openwrt
   PKGARCH:=all
-  DEPENDS:=+luci-theme-bootstrap +luci-app-battery +msm89xx-scripts
+  DEPENDS:=+luci-theme-bootstrap +luci-app-battery +msm89xx-scripts +ucode +ucode-mod-fs
 endef
 
 define Build/Prepare

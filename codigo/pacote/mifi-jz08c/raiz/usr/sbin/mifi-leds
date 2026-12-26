@@ -22,6 +22,12 @@ led() {
 
 for l in blue blue_sec green green_sec green2 green2_sec yellow yellow_sec red red_sec red2 red2_sec; do led $l off; done
 
+# Ao ligar o modem: luz de um lado para o outro ate o Wi-Fi entrar no ar
+if [ "$(cut -d. -f1 /proc/uptime)" -lt 90 ] && [ ! -e /tmp/mifi-giroflex ]; then
+	: > /tmp/mifi-giroflex
+	/usr/sbin/mifi-giroflex
+fi
+
 while :; do
 	# Wi-Fi: verde = no ar, vermelho = desligado
 	if iw dev 2>/dev/null | grep -q 'type AP'; then led $WIFI_R off; led $WIFI_G pulse

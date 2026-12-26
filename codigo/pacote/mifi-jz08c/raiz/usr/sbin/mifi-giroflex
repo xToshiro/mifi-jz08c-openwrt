@@ -1,0 +1,32 @@
+#!/usr/bin/ucode
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Luz que vai e volta nos LEDs enquanto o modem liga ou desliga: vai em verde, volta em vermelho.
+// Para quando o Wi-Fi entra no ar ou no tempo limite. Uso: mifi-giroflex [segundos]
+import { access, readfile, writefile } from 'fs';
+
+const L = '/sys/class/leds/';
+const VAI = [ 'yellow', 'blue', 'red2' ];                 // sinal, Wi-Fi, bateria
+const VOLTA = [ 'red2_sec', 'blue_sec', 'yellow_sec' ];
+const PASSO = 110, MINIMO = 5000, LIMITE = 60000;
+
+let demo = +(ARGV[0] ?? 0) * 1000, ms = 0;
+
+function luz(nome, v) { writefile(L + nome + '/brightness', v ? '255' : '0'); }
+function espera(t) { sleep(t); ms += t; }
+function pronto() {
+	if (demo) return ms >= demo;
+	return ms >= LIMITE || (ms >= MINIMO && trim(readfile('/sys/class/net/phy0-ap0/operstate') ?? '') == 'up');
+}
+function varre(fila) {
+	for (let i = 0; i < length(fila); i++) {
+		luz(fila[i], 1);
+		espera(PASSO);
+		if (i) luz(fila[i - 1], 0);   // rastro: a anterior apaga depois que a nova acende
+		espera(PASSO / 2);
+	}
+	luz(fila[length(fila) - 1], 0);
+}
+
+while (!access(L + 'red2_sec/brightness') && ms < 20000) espera(200);
+for (let n in [ ...VAI, ...VOLTA ]) { writefile(L + n + '/trigger', 'none'); luz(n, 0); }
+while (!pronto()) { varre(VAI); varre(VOLTA); }

@@ -86,6 +86,8 @@ caso_instala() {
 	confere grep -qx "wireless.default_radio0.key=senha wifi 1" "$MODEM/uci"
 	confere grep -qx "wireless.default_radio0.ssid=Casa do Ze" "$MODEM/uci"
 	nega grep -q "senha wifi 1" "$P/saida"
+	confere grep -q "terminou bem" "$P"/trabalho/registros/*/instalador.log
+	nega grep -rq "senha wifi 1" "$P/trabalho/registros"
 	# atualizar mantem as configuracoes
 	liga "$MODEM"; le rootfs_data "$MODEM/antes.bin"; liga "$MODEM"
 	roda 'sim\n' --atualizar; confere [ $? = 0 ]

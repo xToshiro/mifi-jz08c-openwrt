@@ -10,7 +10,7 @@
 | lk2nd, dentro de `*-firmware.zip` | msm8916-mainline | MIT, BSD e outras (`lk2nd.txt`) |
 | qhypstub, dentro de `*-firmware.zip` | msm8916-mainline | GPL-2.0 (`GPL-2.0.txt`) |
 | `sbl1`, `rpm` e `tz`, dentro de `*-firmware.zip` | Qualcomm, pacote DragonBoard 410c | redistribuição só em binário (`Qualcomm-DragonBoard-410c.txt`) |
-| `ferramentas/edl/` | [bkerler/edl](https://github.com/bkerler/edl), commit `2ce7cf2d8e7767e0d7f1bba9b25905a5095f85c4`, sem os arquivos de Windows | GPL-3.0 (`../ferramentas/edl/LICENSE`) |
+| `ferramentas/edl/` | [bkerler/edl](https://github.com/bkerler/edl), commit `2ce7cf2d8e7767e0d7f1bba9b25905a5095f85c4`, sem os arquivos de Windows e com o envio USB corrigido em `usblib.py` e `firehose.py` para não perder dados quando o modem demora a receber | GPL-3.0 (`../ferramentas/edl/LICENSE`) |
 | `ferramentas/edl/Loaders/` | [bkerler/Loaders](https://github.com/bkerler/Loaders) | programa da Qualcomm, sem licença declarada na origem |
 | `ferramentas/python/` | PyPI | pyusb, pyserial e colorama: BSD; docopt: MIT; pycryptodomex: BSD e domínio público (texto dentro de cada pacote) |
 

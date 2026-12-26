@@ -816,15 +816,15 @@ index 0000000..f42567b
 ++	       "gpio31", "gpio36", "gpio117", "gpio119", "gpio120", "gpio121";
 ++};
 ++
-++/* Stock key_f2 on GPIO37 idles low, same wiring as the JZ0145 reset key.
-++ * Stock key_f3 (GPIO107, active low) is left out until identified. */
+++/* The Reset pinhole drives the PMIC RESIN input (stock key_f1).
+++ * GPIO37 and GPIO107 (stock key_f2, key_f3) do not react to it. */
 ++&button_restart {
-++	gpios = <&tlmm 37 GPIO_ACTIVE_HIGH>;
+++	status = "disabled";
 ++};
 ++
-++&button_default {
-++	pins = "gpio37";
-++	bias-pull-down;
+++&pm8916_resin {
+++	linux,code = <KEY_RESTART>;
+++	status = "okay";
 ++};
 ++
 ++/* Physical SIM selected, levels read from the running stock firmware. */
@@ -937,3 +937,52 @@ index 14bd2c8..2482960 100644
 +72402	TIM	timbrasil.br	ipv4v6	3g|4g	generic/common/row/gen_3gpp/mcfg_sw.mbn
 +72403	TIM	timbrasil.br	ipv4v6	3g|4g	generic/common/row/gen_3gpp/mcfg_sw.mbn
 +72404	TIM	timbrasil.br	ipv4v6	3g|4g	generic/common/row/gen_3gpp/mcfg_sw.mbn
+diff --git a/msm89xx/base-files/etc/rc.button/power b/msm89xx/base-files/etc/rc.button/power
+index bc2bb39..3f3ac62 100755
+--- a/msm89xx/base-files/etc/rc.button/power
++++ b/msm89xx/base-files/etc/rc.button/power
+@@ -18,7 +18,7 @@
+ # Other boards keep the release-only action and the VBUS clean-reboot policy.
+ 
+ SHORT_MAX=2
+-LONG_HOLD=4
++LONG_HOLD=3
+ DBL_WINDOW=800
+ STATE=/var/run/powerbtn.dbl
+ 
+@@ -44,6 +44,9 @@ if [ "$MF800B_LCD" = 1 ] && [ ! -d "$LED" ]; then
+     LED=
+ fi
+ 
++# JZ08C V40: segurar desliga com o botao ainda apertado (mifi-botao).
++[ "$BOARD" = "jz08c-v40" ] && [ -x /usr/sbin/mifi-botao ] && /usr/sbin/mifi-botao "$ACTION" && exit 0
++
+ case "$ACTION" in
+     released) ;;
+     long)
+diff --git a/msm89xx/base-files/sbin/pwrkey-monitor b/msm89xx/base-files/sbin/pwrkey-monitor
+index 22329ea..756642a 100755
+--- a/msm89xx/base-files/sbin/pwrkey-monitor
++++ b/msm89xx/base-files/sbin/pwrkey-monitor
+@@ -46,7 +46,7 @@ log "monitoring $DEV (pwrkey keycode 0x74 / KEY_POWER)"
+ BOARD=$(cat /tmp/sysinfo/board_name 2>/dev/null)
+ BOARD=${BOARD%%,*}
+ MF800B_LCD=0
+-[ "$BOARD" = "mf800b-lcd" ] && MF800B_LCD=1
++case "$BOARD" in mf800b-lcd|jz08c-v40) MF800B_LCD=1;; esac
+ 
+ DOWN=/var/run/pwrkey-monitor.down
+ HELD=/var/run/pwrkey-monitor.held
+diff --git a/msm89xx/base-files/etc/board.d/02_network b/msm89xx/base-files/etc/board.d/02_network
+index e0ff08c..720e759 100755
+--- a/msm89xx/base-files/etc/board.d/02_network
++++ b/msm89xx/base-files/etc/board.d/02_network
+@@ -8,7 +8,7 @@ board_config_update
+ 
+ # MSM8916 4G USB dongles operate as Wi-Fi / USB router without eth0
+ ucidef_set_interface_lan "usb0"
+-ucidef_set_country "US"
++ucidef_set_country "BR"
+ ucidef_set_wireless "all" "OpenWrt" "none"
+ 
+ board_config_flush

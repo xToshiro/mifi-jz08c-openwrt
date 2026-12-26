@@ -35,7 +35,9 @@ Conecte o modem ligado, com a bateria dentro. O script:
 6. grava o OpenWrt, devolve o rádio do próprio modem e lê tudo de volta para conferir;
 7. reinicia e pede a senha do painel e a do Wi-Fi.
 
-O painel fica em <http://192.168.8.1>, usuário `root`. O Wi-Fi começa desligado e só liga depois que você cria uma senha.
+O painel fica em <http://192.168.8.1>, usuário `root`. O Wi-Fi nasce ligado com o nome `OpenWrt`.
+
+**Crie as senhas logo.** Até lá, o painel e o Wi-Fi ficam abertos para quem estiver por perto. Se você pular essa parte no script, faça no painel: a senha dele em Sistema > Administração e a do Wi-Fi em Rede > Sem fio.
 
 **Guarde a pasta `backups/` em outro lugar e não publique.** Ela contém o IMEI do seu modem e é o único caminho de volta ao Android.
 
@@ -48,9 +50,20 @@ O painel fica em <http://192.168.8.1>, usuário `root`. O Wi-Fi começa desligad
 | `./instalar.sh --atualizar` | grava a versão desta pasta e mantém as configurações |
 | `./instalar.sh --voltar-android` | devolve o sistema original a partir do backup |
 
+Quem instalou a versão 1.0.0 e nunca mudou o endereço encontra o painel em <http://192.168.1.1>, e continua assim depois do `--atualizar`.
+
 ### Se parar no meio
 
 Rode `./instalar.sh` de novo. Ele acha o backup daquele modem e continua. O modo EDL fica no chip, então o modem continua acessível pelo cabo mesmo sem sistema. Se ele não responder, segure o botão de ligar por 20 segundos ou retire e recoloque a bateria.
+
+Se o OpenWrt já foi gravado mas não abre, há outra entrada: tire o cabo e a bateria, recoloque a bateria e conecte o cabo com o **Reset** apertado. O modem para em fastboot; rode `sudo fastboot oem edl` e depois o `./instalar.sh`. O `fastboot` vem do pacote de mesmo nome da sua distribuição.
+
+### Registros
+
+A tela mostra cada etapa com a hora e, nas demoradas, a porcentagem e o tempo que falta. O script também guarda tudo em `trabalho/registros/`, uma pasta por execução:
+
+- `instalador.log`: o resumo, com a duração de cada etapa e o motivo de uma parada. Não leva senha nem IMEI, então é o arquivo certo para pedir ajuda.
+- os outros arquivos: a saída completa do programa de gravação. Podem ter o número de série do chip; olhe antes de publicar.
 
 ## O que vem
 
@@ -58,7 +71,8 @@ Rode `./instalar.sh` de novo. Ele acha o backup daquele modem e continua. O modo
 - Painel claro e escuro, no computador e no celular.
 - Gráficos de bateria, temperatura, processador, tráfego, Wi-Fi e sinal da operadora.
 - Registro de sinal e bateria a cada 2 minutos, para baixar em CSV. Ocupa até 8 MB e não se perde ao desligar.
-- LEDs de sinal, Wi-Fi e bateria.
+- LEDs de sinal, Wi-Fi e bateria, com uma luz que vai e volta enquanto o modem liga ou desliga.
+- Botão de ligar que desliga, reinicia e acorda o modem: veja [Botões](#botões).
 - APNs da Vivo, Claro e TIM.
 - Limite de carga da bateria.
 
@@ -74,16 +88,43 @@ Rode `./instalar.sh` de novo. Ele acha o backup daquele modem e continua. O modo
 
 As telas usam dados inventados.
 
+## Botões
+
+| O que fazer | O que acontece |
+|---|---|
+| Segurar o botão de ligar por 3 segundos | começa a luz que vai e volta: pode soltar, o modem vai desligar |
+| Dar dois toques rápidos nele, em menos de 1 segundo | reinicia |
+| Dar um toque só | nada, para não desligar por acidente |
+| Com o modem desligado, segurar até os LEDs acenderem | liga |
+
+**No cabo ou no carregador é diferente.** O chip de energia desta placa religa o modem sozinho uns 30 segundos depois de um desligamento. Por isso, no cabo ele só dorme: apaga os LEDs, desliga o Wi-Fi e o 4G e continua carregando, com a luz da bateria piscando a cada 5 segundos enquanto carrega. A partir daí:
+
+- um toque no botão liga de novo;
+- tirar o cabo desliga de vez;
+- o painel continua acessível pelo cabo.
+
+Ligar um modem desligado na tomada também faz ele iniciar.
+
+Não segure por 10 segundos ou mais: o chip de energia corta tudo e reinicia, sem fechar o sistema direito. Use isso só se o modem travar.
+
+O botão **Reset**, no furo, é outro. Com o modem ligado, segure até começar a luz que vai e volta (5 segundos) e solte: isso **apaga as configurações e as senhas**, e ele volta como recém-instalado. Serve para quem esqueceu a senha. Um toque curto não faz nada.
+
+Ligar o modem com o Reset apertado para em fastboot, com os LEDs apagados. Ele só sai de lá pelo computador, com `fastboot reboot`, ou tirando a bateria e o cabo.
+
 ## O que já foi testado
 
 | Item | Situação |
 |---|---|
 | OpenWrt nesta placa: USB, Wi-Fi, bateria, LEDs, painel | funciona em um modem real |
-| Backup, gravação e IMEI mantido | feitos em um modem real, com os comandos rodados à mão |
-| O script `instalar.sh` completo | só em modem simulado, incluindo queda no meio da gravação |
-| A imagem desta versão | ainda não gravada em um modem |
-| Internet com chip da operadora | ainda não testada |
-| Volta ao Android | ainda não testada em um modem real |
+| Backup, gravação e IMEI mantido | funciona em um modem real |
+| `instalar.sh`: do Android ao OpenWrt, `--atualizar` e criação das senhas | funciona em um modem real |
+| Queda no meio da gravação e outras falhas | só em modem simulado |
+| A imagem desta versão | gravada em um modem real |
+| Desligar, dormir no cabo e religar pelo botão | funciona em um modem real |
+| Entrar em fastboot com o Reset e passar para EDL | funciona em um modem real |
+| Dois toques para reiniciar e Reset para apagar as configurações | funcionam em um modem real, com o aperto simulado por programa; falta testar com o dedo |
+| Internet com chip da operadora | funciona em um modem real, com chip da Claro no 4G |
+| Volta ao Android (`--voltar-android`) | funciona em um modem real |
 
 O modem não tem a banda 28 (700 MHz). Onde a operadora só usa essa banda, ele cai para 3G ou fica sem sinal.
 
@@ -91,7 +132,7 @@ Você grava por sua conta e risco. O projeto não tem garantia.
 
 ## Segurança
 
-- Não há senha de fábrica: crie a do painel logo no primeiro acesso.
+- Não há senha de fábrica, nem no painel nem no Wi-Fi: crie as duas logo no primeiro acesso.
 - O modo de recuperação não pede senha. Quem tiver o modem na mão e um cabo consegue entrar nele.
 - A atualização da chave de pacotes é manual: rode `apk-key-refresh` no modem se a instalação de pacotes reclamar da assinatura.
 

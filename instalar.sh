@@ -24,10 +24,19 @@ B=""
 
 azul=$'\e[1;34m'; verde=$'\e[1;32m'; amarelo=$'\e[1;33m'; verm=$'\e[1;31m'; fim=$'\e[0m'
 [ -t 1 ] || { azul=; verde=; amarelo=; verm=; fim=; }
-passo() { printf '\n%s== %s%s\n' "$azul" "$*" "$fim"; }
-ok()    { printf '%s ok %s %s\n' "$verde" "$fim" "$*"; }
-aviso() { printf '%s  ! %s %s\n' "$amarelo" "$fim" "$*"; }
-para()  { printf '\n%sPAREI:%s %s\n' "$verm" "$fim" "$*" >&2; exit 1; }
+# Tudo o que aparece por aqui vai tambem para o registro, com a hora. Senhas nunca passam por aqui.
+REG=""; T_PASSO=""; T_INICIO=$SECONDS
+anota() { [ -z "$REG" ] || printf '%(%H:%M:%S)T %s\n' -1 "$*" >> "$REG/instalador.log"; }
+tempo() { local t=$((SECONDS - $1)); if [ $t -ge 60 ]; then echo "$((t / 60)) min $((t % 60)) s"; else echo "$t s"; fi; }
+fim_passo() { [ -z "$T_PASSO" ] || anota "   (etapa: $(tempo "$T_PASSO"))"; T_PASSO=""; }
+passo() { fim_passo; T_PASSO=$SECONDS; printf '\n%s== [%(%H:%M)T] %s%s\n' "$azul" -1 "$*" "$fim"; anota "== $*"; }
+ok()    { printf '%s ok %s %s\n' "$verde" "$fim" "$*"; anota " ok  $*"; }
+aviso() { printf '%s  ! %s %s\n' "$amarelo" "$fim" "$*"; anota "  !  $*"; }
+para()  {
+	printf '\n%sPAREI:%s %s\n' "$verm" "$fim" "$*" >&2; anota "PAREI: $*"; fim_passo
+	[ -z "$REG" ] || echo "O que aconteceu está registrado em $REG/instalador.log" >&2
+	exit 1
+}
 
 ajuda() {
 	cat <<'EOF'
@@ -131,7 +140,8 @@ entra_em_edl() {
 	if usb_tem 05c6:9008; then ok "modem em modo EDL"; return; fi
 	if usb_tem 05c6; then
 		echo "Android encontrado. Pedindo para reiniciar em modo EDL..."
-		if command -v adb >/dev/null; then timeout 20 adb reboot edl >/dev/null 2>&1
+		# 9>&-: o adb deixa um servidor aberto, que nao pode herdar a trava deste script
+		if command -v adb >/dev/null; then timeout 20 adb reboot edl >/dev/null 2>&1 9>&-
 		else PYTHONPATH="$TRAB/python" timeout 30 python3 -s -B "$FERR/adb_edl.py"; fi
 		espera_edl 30 && { ok "modem em modo EDL"; return; }
 	fi
@@ -150,9 +160,33 @@ EOF
 	ok "modem em modo EDL"
 }
 
+# Roda uma leitura ou gravacao longa e mostra o andamento, que o edl escreve no registro.
+com_andamento() { # registro, comando...
+	local reg=$1 pid txt; shift
+	"$@" > "$reg" 2>&1 </dev/null &
+	pid=$!
+	local ini=$SECONDS
+	# em segundo plano o edl ignora o Ctrl+C; sem isto ele seguiria sozinho
+	trap 'kill "$pid" 2>/dev/null; wait "$pid"; para "interrompido."' INT TERM
+	if [ -t 1 ]; then
+		while kill -0 "$pid" 2>/dev/null; do
+			txt=$(tail -c 400 "$reg" 2>/dev/null | tr '\r' '\n' |
+				sed -nE 's/.* ([0-9]+)\.[0-9]% .*, ([0-9hms:]*) ?left\).*/\1% (faltam \2)/p' | tail -n 1)
+			printf '\r    %-40s' "$txt"
+			sleep 1
+		done
+		printf '\r%-46s\r' ""
+	fi
+	wait "$pid"; txt=$?
+	trap - INT TERM
+	anota "     $(basename "$reg" .log): $(tempo "$ini"), saída $txt"
+	return $txt
+}
+
 # Le a tabela de particoes. Na primeira conversa depois de entrar em EDL o chip tambem se
 # identifica; guardamos isso porque as conversas seguintes nao repetem.
 le_modem() {
+	echo "Identificando o modem (pode levar uns 2 minutos)..."
 	GPT=$(timeout 180 edl printgpt 2>&1 | sed 's/\x1b\[[0-9;]*m//g')
 	grep -q '^Total disk size' <<<"$GPT" ||
 		para "não consegui ler o modem. Desligue-o, ligue, e rode de novo. Nada foi gravado agora."
@@ -232,9 +266,9 @@ faz_backup() {
 	local n p tam=$((SETORES * 512)) ini len
 	for n in 1 2; do
 		echo "Leitura $n de 2..."
-		edl rf "$B/leitura-$n.bin" > "$TRAB/leitura-$n.log" 2>&1 </dev/null
+		com_andamento "$REG/leitura-$n.log" edl rf "$B/leitura-$n.bin"
 		[ "$(stat -c %s "$B/leitura-$n.bin" 2>/dev/null)" = "$tam" ] ||
-			para "a leitura $n falhou ou veio incompleta (detalhes em $TRAB/leitura-$n.log). Nada foi gravado."
+			para "a leitura $n falhou ou veio incompleta (detalhes em $REG/leitura-$n.log). Nada foi gravado."
 	done
 	cmp "$B/leitura-1.bin" "$B/leitura-2.bin" || para "as duas leituras são diferentes. Troque o cabo ou a porta USB. Nada foi gravado."
 	mv "$B/leitura-1.bin" "$B/android-completo.bin" && rm "$B/leitura-2.bin"
@@ -242,7 +276,7 @@ faz_backup() {
 
 	passo "Backup separado do rádio (IMEI e calibração)"
 	for p in $RADIO; do
-		edl r "$p" "$B/radio/$p.bin" >> "$TRAB/radio.log" 2>&1 </dev/null
+		edl r "$p" "$B/radio/$p.bin" >> "$REG/radio.log" 2>&1 </dev/null
 		ini=$((0x$(campo "$p" Offset))); len=$((0x$(campo "$p" Length)))
 		[ "$(stat -c %s "$B/radio/$p.bin" 2>/dev/null)" = "$len" ] || para "não consegui ler '$p'. Nada foi gravado."
 		cmp -n "$len" -i "$ini:0" "$B/android-completo.bin" "$B/radio/$p.bin" || para "'$p' não bate com o backup completo. Nada foi gravado."
@@ -270,14 +304,14 @@ prepara_gravacao() {
 
 grava() { # argumentos do gravador
 	(cd "$TRAB/gravacao" && bash ./gravador.sh --yes --board "$PLACA" --device-name "$PLACA" "$@") </dev/null 2>&1 |
-		tee -a "$TRAB/gravacao.log" | stdbuf -oL tr '\r' '\n' | grep --line-buffered -E '^(===|\[[-+!*]\]|    )'
+		tee -a "$REG/gravacao.log" | stdbuf -oL tr '\r' '\n' | grep --line-buffered -E '^(===|\[[-+!*]\]|    )'
 	return "${PIPESTATUS[0]}"
 }
 
 confere_particao() { # particao arquivo
 	local t="$TRAB/tmp/conferencia.bin" n
 	rm -f "$t"; n=$(stat -c %s "$2") || return 1
-	edl r "$1" "$t" >> "$TRAB/conferencia.log" 2>&1 </dev/null
+	edl r "$1" "$t" >> "$REG/conferencia.log" 2>&1 </dev/null
 	if [ "$(stat -c %s "$t" 2>/dev/null || echo 0)" -ge "$n" ] && cmp -s -n "$n" "$t" "$2"; then
 		ok "$1"; rm -f "$t"; return 0
 	fi
@@ -293,7 +327,7 @@ confere_sistema() {
 }
 
 reinicia() {
-	PYTHONPATH="$TRAB/python" PYTHONWARNINGS=ignore timeout 60 python3 -s -B "$FERR/edl/edl.py" reset >> "$TRAB/conferencia.log" 2>&1 </dev/null
+	PYTHONPATH="$TRAB/python" PYTHONWARNINGS=ignore timeout 60 python3 -s -B "$FERR/edl/edl.py" reset >> "$REG/conferencia.log" 2>&1 </dev/null
 	rm -f "$TRAB/chip"
 	local i
 	for ((i = 0; i < 15; i++)); do usb_tem 05c6:9008 || return 0; sleep 1; done
@@ -336,9 +370,23 @@ ssh_modem() { # ainda sem senha; a chave do modem e nova a cada instalacao
 		-o PreferredAuthentications=none -o ConnectTimeout=5 "root@$IP" "$@"
 }
 
+# Alguns computadores nao configuram sozinhos a rede que o modem cria no cabo USB.
+rede_do_modem() {
+	local d
+	for d in /sys/class/net/*; do
+		grep -qs 'PRODUCT=1d6b/104/' "$d/device/uevent" || continue
+		d=${d##*/}
+		ip -4 addr show dev "$d" | grep -q "inet ${IP%.*}." && return
+		ip link set "$d" up && ip addr add "${IP%.*}.50/24" dev "$d" &&
+			aviso "este computador não configurou a rede do modem ($d); dei a ela um endereço temporário."
+		return
+	done
+}
+
 espera_painel() {
 	local i
 	for ((i = 0; i < 60; i++)); do
+		[ $((i % 10)) = 9 ] && command -v ip >/dev/null && rede_do_modem
 		timeout 3 bash -c "exec 3<>/dev/tcp/$IP/80" 2>/dev/null && return 0
 		sleep 2
 	done
@@ -361,7 +409,8 @@ le_senha() { # variavel, texto; em branco = desistir
 
 pelo_painel() {
 	echo "Com o cabo USB ligado, abra http://$IP (usuário root, sem senha)."
-	echo "Crie a senha em Sistema > Administração e ligue o Wi-Fi em Rede > Sem fio."
+	echo "Crie a senha em Sistema > Administração e ponha uma no Wi-Fi em Rede > Sem fio."
+	aviso "até lá, a rede \"OpenWrt\" e o painel ficam abertos para quem estiver por perto."
 }
 
 primeiro_acesso() {
@@ -369,10 +418,10 @@ primeiro_acesso() {
 	espera_painel || { aviso "o painel ainda não respondeu. Espere mais um pouco."; pelo_painel; return; }
 	ok "painel em http://$IP (pelo cabo USB, usuário root)"
 	local senha_p="" senha_w="" nome=""
-	if ! command -v ssh >/dev/null || [[ "$(ssh_modem cat /tmp/sysinfo/board_name 2>/dev/null)" != $PLACA* ]]; then
+	if ! command -v ssh >/dev/null || [[ "$(ssh_modem cat /tmp/sysinfo/board_name 2>/dev/null </dev/null)" != $PLACA* ]]; then
 		pelo_painel; return
 	fi
-	echo; echo "O modem está sem senha e com o Wi-Fi desligado. Crie os dois agora, ou aperte Enter para fazer pelo painel."
+	echo; echo "O painel e o Wi-Fi estão abertos, sem senha. Crie as duas agora, ou aperte Enter para fazer pelo painel."
 	le_senha senha_p "Senha do painel (mínimo 8)" || { pelo_painel; return; }
 	if le_senha senha_w "Senha do Wi-Fi (mínimo 8)"; then
 		read -r -p "Nome da rede Wi-Fi [MiFi]: " nome || nome=""
@@ -397,7 +446,8 @@ primeiro_acesso() {
 		fi
 		printf "%s\n%s\n" "$p" "$p" | passwd root >/dev/null 2>&1'; then
 		ok "senha do painel criada"
-		[ -z "$senha_w" ] || ok "Wi-Fi \"$nome\" ligado"
+		if [ -n "$senha_w" ]; then ok "Wi-Fi \"$nome\" com senha"
+		else aviso "o Wi-Fi \"OpenWrt\" continua aberto: ponha uma senha em Rede > Sem fio no painel."; fi
 	else
 		aviso "não consegui configurar daqui."; pelo_painel
 	fi
@@ -445,7 +495,7 @@ atualiza() {
 	passo "Conferindo o OpenWrt instalado"
 	acha_interrompida && para "a instalação deste modem parou no meio. Rode ./instalar.sh sem opções para terminar."
 	eh_openwrt || para "este modem não tem OpenWrt. Rode ./instalar.sh sem opções."
-	edl r boot "$TRAB/tmp/boot.bin" >> "$TRAB/conferencia.log" 2>&1 </dev/null
+	edl r boot "$TRAB/tmp/boot.bin" >> "$REG/conferencia.log" 2>&1 </dev/null
 	eh_boot_v40 "$TRAB/tmp/boot.bin" || para "o OpenWrt instalado não é o da JZ08C V40. Nada foi gravado."
 	ok "OpenWrt da JZ08C V40"
 	confirma "As configurações serão mantidas."
@@ -455,7 +505,7 @@ atualiza() {
 	passo "Lendo de volta para conferir"
 	confere_sistema || para "algo não confere. Não reinicie o modem: rode ./instalar.sh --atualizar de novo."
 	reinicia
-	ok "atualizado. O painel volta em http://$IP em uns 2 minutos"
+	ok "atualizado. O painel volta em uns 2 minutos, no mesmo endereço de antes"
 }
 
 # O kernel vai comprimido na imagem, com o device tree da placa no fim.
@@ -487,13 +537,12 @@ volta_android() {
 	echo "Backup deste modem: $B"
 	espaco 5
 	confere_backup; ok "backup íntegro"
-	aviso "a volta ao Android ainda não foi testada em um modem real."
 	confirma "O OpenWrt e as configurações serão apagados."
-	passo "Gravando o Android (uns 10 minutos). Não desconecte o cabo"
-	edl wf "$B/android-completo.bin" > "$TRAB/android.log" 2>&1 </dev/null ||
+	passo "Gravando o Android (uns 20 minutos). Não desconecte o cabo"
+	com_andamento "$REG/android.log" edl wf "$B/android-completo.bin" ||
 		para "a gravação parou. Rode ./instalar.sh --voltar-android de novo."
 	passo "Lendo de volta para conferir"
-	edl rf "$TRAB/tmp/conferencia.bin" >> "$TRAB/android.log" 2>&1 </dev/null
+	com_andamento "$REG/android-conferencia.log" edl rf "$TRAB/tmp/conferencia.bin"
 	cmp "$TRAB/tmp/conferencia.bin" "$B/android-completo.bin" ||
 		para "o gravado não confere com o backup. Não reinicie: rode ./instalar.sh --voltar-android de novo."
 	rm -f "$TRAB/tmp/conferencia.bin"
@@ -526,6 +575,8 @@ exec 9>"$TRAB/trava"; flock -n 9 || para "o instalador já está aberto em outro
 # Os arquivos criados ficam no nome de quem chamou o sudo.
 devolve_dono() { [ -z "${SUDO_UID:-}" ] || chown -R "$SUDO_UID:${SUDO_GID:-$SUDO_UID}" "$BACKUPS" "$TRAB" 2>/dev/null; }
 trap devolve_dono EXIT
+REG=$TRAB/registros/$(date +%Y-%m-%d_%H%M%S); mkdir -p "$REG" || para "não consegui criar $REG"
+anota "instalar.sh ${OPCAO:-(instalar)}, imagem $(sed -n 's/^mifi-jz08c - //p' "$FW"/*.manifest), $(uname -srm)"
 prepara_ferramentas
 
 case "$OPCAO" in
@@ -534,3 +585,6 @@ case "$OPCAO" in
 	--atualizar) atualiza ;;
 	--voltar-android) volta_android ;;
 esac
+fim_passo
+anota "terminou bem em $(tempo "$T_INICIO")"
+echo; echo "Tempo total: $(tempo "$T_INICIO"). Registro em $REG/instalador.log"

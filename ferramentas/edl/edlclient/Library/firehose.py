@@ -535,14 +535,16 @@ class firehose(metaclass=LogBase):
             self.error(f"Error:{rsp.error}")
             return False
 
-    def wait_for_data(self):
+    def wait_for_data(self, patience=0):
         tmp = bytearray()
         timeout = 0
+        # mifi-jz08c: after a big write the device may take a while to flush and answer.
+        deadline = time.time() + patience
         while b'response value' not in tmp:
             res = self.cdc.read(timeout=None)
             if res == b'':
                 timeout += 1
-                if timeout == 4:
+                if timeout >= 4 and time.time() >= deadline:
                     break
                 time.sleep(0.1)
             tmp += res
@@ -613,14 +615,16 @@ class firehose(metaclass=LogBase):
                     if self.vip.enabled and not self.vip.begin_packet(bytes(wdata or b"")):
                         self.error("VIP table transfer failed")
                         return response(resp=False, error="VIP table transfer failed")
-                    self.cdc.write(wdata)
+                    if not self.cdc.write(wdata):
+                        self.error("USB write failed")
+                        return False
                     if self.vip.enabled:
                         self.vip.end_packet()
                     progbar.show_progress(prefix="Write", pos=total - bytestowrite, total=total, display=display)
                     self.cdc.write(b'')
                 # time.sleep(0.2)
 
-                wd = self.wait_for_data()
+                wd = self.wait_for_data(60)
                 log = self.xml.getlog(wd)
                 rsp = self.xml.getresponse(wd)
                 if "value" in rsp:
@@ -671,13 +675,15 @@ class firehose(metaclass=LogBase):
                               self.cfg.SECTOR_SIZE_IN_BYTES
                     wrdata += b"\x00" * (filllen - wlen)
 
-                self.cdc.write(wrdata)
+                if not self.cdc.write(wrdata):
+                    self.error("USB write failed")
+                    return False
 
                 progbar.show_progress(prefix="Write", pos=total - bytestowrite, total=total, display=display)
                 self.cdc.write(b'')
             # time.sleep(0.2)
 
-            wd = self.wait_for_data()
+            wd = self.wait_for_data(60)
             log = self.xml.getlog(wd)
             rsp = self.xml.getresponse(wd)
             if "value" in rsp:

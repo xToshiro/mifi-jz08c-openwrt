@@ -1,0 +1,65 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Botao de ligar da JZ08C V40. Chamado por /etc/rc.button/power com a acao do botao.
+# Segurar 3 s: desliga. Sai com erro quando nao trata a acao, e o tratamento padrao segue.
+#
+# Com o cabo ligado, o PMIC religa a placa logo depois de um poweroff. Por isso,
+# no cabo o modem "dorme": Wi-Fi, 4G e LEDs desligados e a bateria carregando.
+# Tirar o cabo desliga de vez; apertar o botao liga de novo.
+DORME=/tmp/mifi-dormindo
+L=/sys/class/leds; P=/sys/class/power_supply
+
+no_cabo() { [ "$(cat $P/pm8916-lbc-chgr/online 2>/dev/null)" = 1 ]; }
+
+# luz da bateria: piscada curta e espacada enquanto carrega, apagada depois
+luz_carga() {
+	if [ "$(cat $P/pm8916-bms-vm/status 2>/dev/null)" = Charging ]; then
+		[ "$luz" = 1 ] && return
+		luz=1; echo timer > $L/red2/trigger; echo 150 > $L/red2/delay_on; echo 4850 > $L/red2/delay_off
+	else
+		[ "$luz" = 0 ] && return
+		luz=0; echo none > $L/red2/trigger; echo 0 > $L/red2/brightness
+	fi
+}
+
+dormir() {
+	logger -t mifi-botao "no cabo: dormindo ate tirar o cabo ou apertar o botao"
+	for s in tailscale modem-bearer-watchdog modem-autoconnect qcom-carrier-autocfg uplink-manager; do
+		[ -x /etc/init.d/$s ] && /etc/init.d/$s stop
+	done
+	sleep 4   # deixa o giroflex aparecer
+	wifi down
+	ifdown modem
+	timeout 20 mmcli -m any --disable
+	timeout 20 mmcli -m any --set-power-state-low
+	killall mifi-giroflex
+	for l in $L/*; do case $l in *mmc*) ;; *) echo none > $l/trigger; echo 0 > $l/brightness;; esac; done
+	luz=
+	while no_cabo || { sleep 2; no_cabo; }; do luz_carga; sleep 3; done
+	logger -t mifi-botao "cabo removido: desligando"
+	poweroff
+}
+
+case "$1" in
+	dormir) dormir; exit 0;;
+	long|released) ;;
+	*) exit 1;;
+esac
+
+if [ -e $DORME ]; then
+	logger -t mifi-botao "botao apertado: ligando de novo"
+	reboot
+	exit 0
+fi
+
+[ "$1" = long ] || exit 1
+/etc/init.d/mifi-leds shutdown        # giroflex, para avisar que ja pode soltar
+if no_cabo; then
+	: > $DORME
+	setsid "$0" dormir </dev/null >/dev/null 2>&1 &
+else
+	logger -t mifi-botao "desligando"
+	sleep 2
+	poweroff
+fi
+exit 0

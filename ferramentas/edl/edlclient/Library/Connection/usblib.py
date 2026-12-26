@@ -367,10 +367,13 @@ class usb_class(DeviceClass):
             i = 0
             while pos < len(command):
                 try:
-                    ctr = self.EP_OUT.write(command[pos:pos + pktsize])
+                    # mifi-jz08c: a write may be partial when the device stalls;
+                    # resume from what was really sent instead of dropping the rest.
+                    ctr = self.EP_OUT.write(command[pos:pos + pktsize], 30000)
                     if ctr <= 0:
-                        self.info(ctr)
-                    pos += pktsize
+                        raise OSError("nothing written")
+                    pos += ctr
+                    i = 0
                 except Exception as err:
                     self.debug(str(err))
                     # print("Error while writing")

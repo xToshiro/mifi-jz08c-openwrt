@@ -27,8 +27,8 @@ Nomes do kernel original. O que cada LED acende está no fim da página.
 | 23 | sim2_switch | baixo |
 | 31 | yellow_sec | baixo |
 | 36 | red | baixo |
-| 37 | key_f2 (entrada) | baixo |
-| 107 | key_f3 (entrada) | alto |
+| 37 | key_f2 (entrada, não reage ao Reset) | baixo |
+| 107 | key_f3 (entrada, não reage ao Reset) | alto |
 | 117 | green_sec | baixo |
 | 119 | red_sec | baixo |
 | 120 | green | baixo |
@@ -44,13 +44,13 @@ Nomes do kernel original. O que cada LED acende está no fim da página.
 ## Diferenças em relação à V50
 
 - A V50 usa os GPIOs 119 e 112 para o SIM; aqui o 119 é um LED (`red_sec`) e o SIM usa 1, 22 e 23.
-- A V50 usa o GPIO 102 como botão; aqui os botões são 37 e 107.
+- A V50 usa o GPIO 102 como Reset; aqui o Reset é a linha RESIN do chip de energia (PM8916), a `key_f1` do Android.
 - A V50 tem tela SPI; esta versão tem só LEDs.
 - Conclusão: não gravar a imagem pronta da V50 sem adaptar o device tree.
 
 ## Placa parecida
 
-A JZ0145 v33 do msm8916-openwrt usa os mesmos GPIOs de SIM (1, 20, 22 e 23) e de botão (37).
+A JZ0145 v33 do msm8916-openwrt usa os mesmos GPIOs de SIM (1, 20, 22 e 23) e lista o mesmo botão no 37, que aqui não é o Reset.
 
 ## Mapa dos LEDs
 
