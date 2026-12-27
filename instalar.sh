@@ -409,7 +409,7 @@ le_senha() { # variavel, texto; em branco = desistir
 
 pelo_painel() {
 	echo "Com o cabo USB ligado, abra http://$IP (usuário root, sem senha)."
-	echo "Crie a senha em Sistema > Administração e ponha uma no Wi-Fi em Rede > Sem fio."
+	echo "Crie a senha em Sistema > Administração e ponha uma no Wi-Fi em Rede > Wi-Fi."
 	aviso "até lá, a rede \"OpenWrt\" e o painel ficam abertos para quem estiver por perto."
 }
 
@@ -447,7 +447,7 @@ primeiro_acesso() {
 		printf "%s\n%s\n" "$p" "$p" | passwd root >/dev/null 2>&1'; then
 		ok "senha do painel criada"
 		if [ -n "$senha_w" ]; then ok "Wi-Fi \"$nome\" com senha"
-		else aviso "o Wi-Fi \"OpenWrt\" continua aberto: ponha uma senha em Rede > Sem fio no painel."; fi
+		else aviso "o Wi-Fi \"OpenWrt\" continua aberto: ponha uma senha em Rede > Wi-Fi no painel."; fi
 	else
 		aviso "não consegui configurar daqui."; pelo_painel
 	fi

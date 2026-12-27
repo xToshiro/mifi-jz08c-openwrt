@@ -1,5 +1,7 @@
 # OpenWrt para a MiFi JZ08C V40 (MF800)
 
+**Português** | [English](README.en.md)
+
 Troca o Android da MiFi 4G chinesa por um OpenWrt enxuto, com painel próprio em português, gráficos e LEDs funcionando. Baixe o repositório e rode um script: ele faz o backup do seu modem, grava o sistema novo e mantém o IMEI e a calibração que já são dele.
 
 ![Visão geral do painel](docs/imagens/tela-visao-geral.png)
@@ -37,7 +39,7 @@ Conecte o modem ligado, com a bateria dentro. O script:
 
 O painel fica em <http://192.168.8.1>, usuário `root`. O Wi-Fi nasce ligado com o nome `OpenWrt`.
 
-**Crie as senhas logo.** Até lá, o painel e o Wi-Fi ficam abertos para quem estiver por perto. Se você pular essa parte no script, faça no painel: a senha dele em Sistema > Administração e a do Wi-Fi em Rede > Sem fio.
+**Crie as senhas logo.** Até lá, o painel e o Wi-Fi ficam abertos para quem estiver por perto. Se você pular essa parte no script, faça no painel: a senha dele em Sistema > Administração e a do Wi-Fi em Rede > Wi-Fi.
 
 **Guarde a pasta `backups/` em outro lugar e não publique.** Ela contém o IMEI do seu modem e é o único caminho de volta ao Android.
 
