@@ -1,0 +1,14 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# O Tailscale vem instalado e desligado. Se o dono ja o tinha ligado, uma atualizacao mantem ligado.
+# O atalho so existe na parte gravavel quando foi o dono que ligou o servico.
+# Roda antes de 94-tailscale-default, que segue a opcao "enabled".
+[ -x /etc/init.d/tailscale ] || exit 0
+if [ -L /overlay/upper/etc/rc.d/S80tailscale ]; then
+	uci -q set tailscale.settings.enabled=1
+else
+	/etc/init.d/tailscale disable
+	uci -q delete tailscale.settings.enabled
+fi
+uci -q commit tailscale
+exit 0

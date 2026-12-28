@@ -1,0 +1,14 @@
+diff --git a/msm89xx/base-files/usr/sbin/apk-overlay-heal b/msm89xx/base-files/usr/sbin/apk-overlay-heal
+index 6049dee..69278c7 100755
+--- a/msm89xx/base-files/usr/sbin/apk-overlay-heal
++++ b/msm89xx/base-files/usr/sbin/apk-overlay-heal
+@@ -168,7 +168,8 @@ heal_whiteouts() {
+ 		p="${w#"$UPPER"}";
+ 
+ 		case "$p" in
+-			/etc/uci-defaults/*)
++			# rc.d: um servico desligado continua desligado depois da atualizacao.
++			/etc/uci-defaults/*|/etc/rc.d/*)
+ 				continue
+ 				;;
+ 		esac

@@ -6,6 +6,8 @@ set -uo pipefail
 
 RAIZ=$(cd "$(dirname "$(readlink -f "$0")")" && pwd) || exit 1
 FW=$RAIZ/firmware
+SISTEMA=$FW   # pasta da imagem do sistema; com --vpn, passa a ser $FW/vpn
+VARIANTE="sem VPN"
 FERR=$RAIZ/ferramentas
 BACKUPS=$RAIZ/backups
 TRAB=$RAIZ/trabalho
@@ -40,7 +42,7 @@ para()  {
 
 ajuda() {
 	cat <<'EOF'
-Uso: ./instalar.sh [opção]
+Uso: ./instalar.sh [opção] [--vpn]
 
   (sem opção)       instala o OpenWrt; se uma instalação parou no meio, continua
   --backup          só faz o backup completo, sem gravar nada
@@ -48,6 +50,9 @@ Uso: ./instalar.sh [opção]
   --voltar-android  devolve o sistema original a partir de um backup
   --verificar       confere os arquivos e o ambiente, sem usar o modem
   --ajuda           mostra este texto
+
+  --vpn             usa a imagem que já traz WireGuard e Tailscale. Vale na
+                    instalação e com --atualizar
 EOF
 }
 
@@ -299,7 +304,8 @@ confere_backup() {
 
 prepara_gravacao() {
 	rm -rf "${TRAB:?}/gravacao"; mkdir -p "$TRAB/gravacao" || para "não consegui criar a pasta de gravação."
-	cp "$FW"/* "$TRAB/gravacao/" || para "não consegui copiar as imagens."
+	find "$FW" -maxdepth 1 -type f -exec cp -t "$TRAB/gravacao/" {} + &&
+		cp "$SISTEMA"/*-squashfs-system.img "$TRAB/gravacao/" || para "não consegui copiar as imagens."
 }
 
 grava() { # argumentos do gravador
@@ -321,7 +327,7 @@ confere_particao() { # particao arquivo
 confere_sistema() {
 	local e=0
 	confere_particao boot "$FW"/*-squashfs-boot.img || e=1
-	confere_particao rootfs "$FW"/*-squashfs-system.img || e=1
+	confere_particao rootfs "$SISTEMA"/*-squashfs-system.img || e=1
 	confere_particao recovery "$FW/recovery-$PLACA.img" || e=1
 	return $e
 }
@@ -470,12 +476,14 @@ instala() {
 	if acha_interrompida; then
 		passo "Continuando a instalação interrompida"
 		echo "Usando o backup deste modem: $B"
+		echo "Imagem: $VARIANTE."
 	else
 		confere_placa_android
 		faz_backup
 		confere_firmware_original
 		passo "Tudo pronto para gravar"
 		echo "O Android será apagado e o OpenWrt entrará no lugar. O backup permite voltar."
+		echo "Imagem: $VARIANTE."
 		confirma "Quer gravar?"
 	fi
 	grava_e_confere
@@ -498,6 +506,8 @@ atualiza() {
 	edl r boot "$TRAB/tmp/boot.bin" >> "$REG/conferencia.log" 2>&1 </dev/null
 	eh_boot_v40 "$TRAB/tmp/boot.bin" || para "o OpenWrt instalado não é o da JZ08C V40. Nada foi gravado."
 	ok "OpenWrt da JZ08C V40"
+	echo "Imagem: $VARIANTE."
+	[ "$SISTEMA" != "$FW" ] || echo "Se este modem usa a imagem com VPN, cancele e rode de novo com --vpn; senão ele perde o WireGuard e o Tailscale."
 	confirma "As configurações serão mantidas."
 	prepara_gravacao
 	passo "Gravando. Não desconecte o cabo"
@@ -553,12 +563,22 @@ volta_android() {
 
 # --- inicio -----------------------------------------------------------------
 
-OPCAO=${1:-}
+OPCAO=""; VPN=""
+for a in "$@"; do
+	case "$a" in
+		--vpn) VPN=1 ;;
+		*) [ -z "$OPCAO" ] || { ajuda; exit 2; }; OPCAO=$a ;;
+	esac
+done
 case "$OPCAO" in
 	""|--backup|--atualizar|--voltar-android|--verificar) ;;
 	-h|--ajuda|--help) ajuda; exit 0 ;;
 	*) ajuda; exit 2 ;;
 esac
+if [ -n "$VPN" ]; then
+	case "$OPCAO" in ""|--atualizar|--verificar) ;; *) ajuda; exit 2 ;; esac
+	SISTEMA=$FW/vpn; VARIANTE="com WireGuard e Tailscale"
+fi
 
 verifica_ambiente
 verifica_arquivos
@@ -576,7 +596,7 @@ exec 9>"$TRAB/trava"; flock -n 9 || para "o instalador já está aberto em outro
 devolve_dono() { [ -z "${SUDO_UID:-}" ] || chown -R "$SUDO_UID:${SUDO_GID:-$SUDO_UID}" "$BACKUPS" "$TRAB" 2>/dev/null; }
 trap devolve_dono EXIT
 REG=$TRAB/registros/$(date +%Y-%m-%d_%H%M%S); mkdir -p "$REG" || para "não consegui criar $REG"
-anota "instalar.sh ${OPCAO:-(instalar)}, imagem $(sed -n 's/^mifi-jz08c - //p' "$FW"/*.manifest), $(uname -srm)"
+anota "instalar.sh ${OPCAO:-(instalar)}, imagem $(sed -n 's/^mifi-jz08c - //p' "$FW"/*.manifest) $VARIANTE, $(uname -srm)"
 prepara_ferramentas
 
 case "$OPCAO" in

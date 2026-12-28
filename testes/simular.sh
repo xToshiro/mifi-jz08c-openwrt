@@ -72,7 +72,7 @@ radio_igual() { # o radio gravado e o do proprio modem
 }
 sistema_igual() {
 	liga "$MODEM"; local f
-	for f in boot:"$(echo "$REPO"/firmware/*-squashfs-boot.img)" rootfs:"$(echo "$REPO"/firmware/*-squashfs-system.img)" recovery:"$REPO/firmware/recovery-jz08c-v40.img"; do
+	for f in boot:"$(echo "$REPO"/firmware/*-squashfs-boot.img)" rootfs:"$(echo "$REPO"/firmware${1:-}/*-squashfs-system.img)" recovery:"$REPO/firmware/recovery-jz08c-v40.img"; do
 		le "${f%%:*}" "$MODEM/p.bin" && cmp -n "$(stat -c %s "${f#*:}")" "$MODEM/p.bin" "${f#*:}" || return 1
 	done
 }
@@ -98,6 +98,13 @@ caso_instala() {
 	liga "$MODEM"; echo "wf tudo" > "$MODEM/falhas"; roda 'sim\n' --voltar-android; nega [ $? = 0 ]
 	liga "$MODEM"; roda 'sim\n' --voltar-android; confere [ $? = 0 ]
 	confere cmp "$MODEM/emmc.bin" "$MODEM/original.bin"
+}
+caso_vpn() { # a queda no meio e retomada com a mesma opcao
+	echo "w rootfs" > "$MODEM/falhas"; roda "$SEM_ACESSO" --vpn; nega [ $? = 0 ]; liga "$MODEM"
+	roda '\n' --vpn; confere [ $? = 0 ]; confere estado_e instalado; confere radio_igual; confere sistema_igual /vpn
+	liga "$MODEM"; roda 'sim\n' --atualizar; confere [ $? = 0 ]; confere sistema_igual
+	liga "$MODEM"; roda 'sim\n' --vpn --atualizar; confere [ $? = 0 ]; confere sistema_igual /vpn
+	liga "$MODEM"; roda 'sim\n' --voltar-android --vpn; confere [ $? = 2 ]; confere sistema_igual /vpn
 }
 queda() { # comandos que derrubam o modem, um por tentativa
 	local f

@@ -51,6 +51,7 @@ O painel fica em <http://192.168.8.1>, usuário `root`. O Wi-Fi nasce ligado com
 | `./instalar.sh --backup` | só faz o backup |
 | `./instalar.sh --atualizar` | grava a versão desta pasta e mantém as configurações |
 | `./instalar.sh --voltar-android` | devolve o sistema original a partir do backup |
+| `--vpn`, junto da instalação ou do `--atualizar` | usa a imagem [com WireGuard e Tailscale](#com-wireguard-e-tailscale) |
 
 Quem instalou a versão 1.0.0 e nunca mudou o endereço encontra o painel em <http://192.168.1.1>, e continua assim depois do `--atualizar`.
 
@@ -66,6 +67,24 @@ A tela mostra cada etapa com a hora e, nas demoradas, a porcentagem e o tempo qu
 
 - `instalador.log`: o resumo, com a duração de cada etapa e o motivo de uma parada. Não leva senha nem IMEI, então é o arquivo certo para pedir ajuda.
 - os outros arquivos: a saída completa do programa de gravação. Podem ter o número de série do chip; olhe antes de publicar.
+
+## Com WireGuard e Tailscale
+
+O repositório traz duas imagens. A normal vem sem VPN. A outra é a mesma, com o [WireGuard](https://www.wireguard.com) e o [Tailscale](https://tailscale.com) já instalados. Para usar essa, acrescente `--vpn`:
+
+| Situação | Comando |
+|---|---|
+| Modem ainda com Android | `./instalar.sh --vpn` |
+| Modem já com o OpenWrt deste projeto | `./instalar.sh --atualizar --vpn` |
+
+O segundo comando mantém as configurações. Use sempre o `--vpn` ao atualizar: sem ele entra a imagem normal, e as VPNs somem.
+
+- **WireGuard:** em Rede > Interfaces, clique em "Adicionar nova interface..." e escolha o protocolo WireGuard VPN. Ponha a interface em uma zona do firewall.
+- **Tailscale:** vem desligado. Em Sistema > Inicialização, na linha `tailscale`, ative e depois clique em Iniciar. A conta entra em Serviços > Tailscale, na aba "Account Settings". Essa página está em inglês.
+
+Com o Tailscale conectado, os aparelhos da sua conta alcançam o painel do modem. Crie a senha do painel antes.
+
+Ligado e ainda sem conta, o Tailscale ocupou uns 35 MB de memória. Desligado, não usa nada. O gasto de bateria com ele ligado não foi medido.
 
 ## O que vem
 
@@ -127,6 +146,11 @@ Ligar o modem com o Reset apertado para em fastboot, com os LEDs apagados. Ele s
 | Dois toques para reiniciar e Reset para apagar as configurações | funcionam em um modem real |
 | Internet com chip da operadora | funciona em um modem real, com chip da Claro no 4G |
 | Volta ao Android (`--voltar-android`) | funciona em um modem real |
+| Imagem com VPN: `--atualizar --vpn`, mantendo as configurações | funciona em um modem real |
+| Imagem com VPN: `--vpn` a partir do Android | só em modem simulado |
+| WireGuard: túnel com um notebook, pelo cabo USB | funciona em um modem real, a uns 100 Mbit/s |
+| Tailscale: iniciar e continuar ligado ou desligado depois de reiniciar e atualizar | funciona em um modem real |
+| Tailscale com uma conta, e VPN pelo 4G | não testado |
 
 O modem não tem a banda 28 (700 MHz). Onde a operadora só usa essa banda, ele cai para 3G ou fica sem sinal.
 
@@ -142,14 +166,14 @@ Você grava por sua conta e risco. O projeto não tem garantia.
 
 | Pasta | Conteúdo |
 |---|---|
-| `firmware/` | imagens prontas e o gravador |
+| `firmware/` | imagens prontas e o gravador; em `vpn/`, o sistema com WireGuard e Tailscale |
 | `ferramentas/` | programa de gravação e bibliotecas, sem precisar instalar |
 | `codigo/` | painel, serviços, alterações no projeto base e script para recompilar |
 | `testes/` | modem simulado usado para testar o instalador |
 | `docs/` | imagens e [detalhes da placa](docs/hardware.md) |
 | `LICENSES/` | licenças de terceiros |
 
-Para recompilar: `./codigo/compilar.sh` (usa docker e, só neste caso, internet).
+Para recompilar: `./codigo/compilar.sh`, ou `./codigo/compilar.sh --vpn` (usa docker e, só neste caso, internet).
 
 ## Créditos e licenças
 

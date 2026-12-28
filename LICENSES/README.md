@@ -7,6 +7,8 @@
 | `codigo/patches/`, `codigo/pacote/mifi-jz08c/po/`, `firmware/gravador.sh` | adaptados do msm8916-openwrt | GPL-2.0-only (`GPL-2.0.txt`) |
 | APNs do Brasil, dentro do patch | Android (AOSP) | Apache-2.0 (`Apache-2.0.txt`) |
 | Imagens em `firmware/` | OpenWrt, Linux e pacotes | GPL-2.0 e outras, conforme cada pacote |
+| WireGuard (kernel e `wireguard-tools`), em `firmware/vpn/` | [WireGuard](https://www.wireguard.com) | GPL-2.0 (`GPL-2.0.txt`) |
+| Tailscale, em `firmware/vpn/` | [tailscale](https://github.com/tailscale/tailscale) | BSD-3-Clause (`Tailscale.txt`) |
 | lk2nd, dentro de `*-firmware.zip` | msm8916-mainline | MIT, BSD e outras (`lk2nd.txt`) |
 | qhypstub, dentro de `*-firmware.zip` | msm8916-mainline | GPL-2.0 (`GPL-2.0.txt`) |
 | `sbl1`, `rpm` e `tz`, dentro de `*-firmware.zip` | Qualcomm, pacote DragonBoard 410c | redistribuição só em binário (`Qualcomm-DragonBoard-410c.txt`) |
