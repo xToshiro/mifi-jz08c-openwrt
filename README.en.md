@@ -66,6 +66,8 @@ The panel is at <http://192.168.8.1>, user `root`. Wi-Fi starts turned on with t
 | `./instalar.sh --voltar-android` | restores the original system from the backup |
 | `--vpn`, along with the installation or `--atualizar` | uses the image [with WireGuard and Tailscale](#with-wireguard-and-tailscale) |
 
+Until 2026-12-28, `--atualizar` could turn the old LED services back on, and they compete with this project's own LED service. The current images no longer do that, but they don't turn off what was already back on. If that is your case, disable `battery-led-monitor`, `modem-led-monitor` and `wifi-led-monitor` once under Sistema > Inicialização (startup) and restart the modem.
+
 If you installed version 1.0.0 and never changed the address, the panel is at <http://192.168.1.1>, and it stays there after `--atualizar`.
 
 ### If it stops halfway

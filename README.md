@@ -53,6 +53,8 @@ O painel fica em <http://192.168.8.1>, usuário `root`. O Wi-Fi nasce ligado com
 | `./instalar.sh --voltar-android` | devolve o sistema original a partir do backup |
 | `--vpn`, junto da instalação ou do `--atualizar` | usa a imagem [com WireGuard e Tailscale](#com-wireguard-e-tailscale) |
 
+Até 28/12/2026, o `--atualizar` podia religar os serviços antigos de LED, que disputam os LEDs com os deste projeto. As imagens atuais não fazem mais isso, mas não desligam o que já foi religado. Se for o seu caso, desative uma vez `battery-led-monitor`, `modem-led-monitor` e `wifi-led-monitor` em Sistema > Inicialização e reinicie o modem.
+
 Quem instalou a versão 1.0.0 e nunca mudou o endereço encontra o painel em <http://192.168.1.1>, e continua assim depois do `--atualizar`.
 
 ### Se parar no meio

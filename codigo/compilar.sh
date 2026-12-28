@@ -18,16 +18,15 @@ if [ ! -d "$DEST/.git" ]; then
 	git -C "$DEST" checkout -q "$COMMIT"
 	git -C "$DEST" apply "$AQUI/patches/0001-jz08c-v40.patch"
 fi
+# Servico desligado (LEDs antigos, Tailscale) segue desligado ao trocar de imagem.
+AJUSTE=$AQUI/patches/0002-servicos-desligados.patch
+git -C "$DEST" apply -R --check "$AJUSTE" 2>/dev/null || git -C "$DEST" apply "$AJUSTE"
 rm -rf "${DEST:?}/packages/mifi-jz08c"
 cp -a "$AQUI/pacote/mifi-jz08c" "$DEST/packages/"
 PLACA=jz08c-v40
-# So na imagem com VPN: servico desligado (Tailscale, por exemplo) segue desligado ao trocar de imagem.
-AJUSTE=$AQUI/patches/0002-vpn-atualizacao.patch
-git -C "$DEST" apply -R "$AJUSTE" 2>/dev/null || true
 rm -rf "${DEST:?}/packages/mifi-vpn"
 if [ -n "$VPN" ]; then
 	PLACA=jz08c-v40-vpn
-	git -C "$DEST" apply "$AJUSTE"
 	cp -a "$AQUI/pacote/mifi-vpn" "$DEST/packages/"
 	{ cat "$DEST/diffconfigs/jz08c-v40"; printf '\nCONFIG_PACKAGE_mifi-vpn=y\n'; } > "$DEST/diffconfigs/$PLACA"
 fi
